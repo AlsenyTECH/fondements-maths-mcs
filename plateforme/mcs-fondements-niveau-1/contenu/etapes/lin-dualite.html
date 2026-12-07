@@ -1,0 +1,118 @@
+<p class="objectif">Calculer un orthogonal et utiliser la formule des dimensions.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-matrices">Matrices, rang, pivot de Gauss</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#codes-lineaires">Codes linéaires, distance, matrices G et H</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#res-base">Réseaux, bases et Gram-Schmidt</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Le code dual et la matrice de contrôle de parité ne sont rien d'autre que l'orthogonal du code.</p></div>
+<p class="lead">L'orthogonal est l'objet qui transforme un code en son dual, et une matrice
+génératrice en matrice de contrôle. C'est aussi là qu'apparaît la différence la plus nette
+entre \(\R\) et \(\Fq\) : sur un corps fini, \(C\cap C^{\perp}\) peut être non nul.</p>
+
+<h3>Formes linéaires et dual</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>Le <strong>dual</strong> de \(E\) est \(E^{*}=\mathcal L(E,K)\), l'espace des formes
+linéaires sur \(E\).</p>
+<p>Si \(\dim E=n\), alors \(\dim E^{*}=n\), et à toute base \((e_i)\) correspond la
+<strong>base duale</strong> \((e_i^{*})\) définie par \(e_i^{*}(e_j)=\delta_{ij}\).</p>
+</div>
+
+<h3>Orthogonal d'un sous-espace</h3>
+<div class="retenir"><p class="lab">Définition et théorème</p>
+<p>Munissons \(\Fq^{n}\) de la forme bilinéaire \(\langle u,v\rangle=\sum_{i=1}^{n}u_iv_i\).
+Pour \(C\subset\Fq^{n}\) sous-espace :</p>
+\[C^{\perp}=\{v\in\Fq^{n}\ ;\ \forall u\in C,\ \langle u,v\rangle=0\}.\]
+<p><strong>Théorème.</strong> \(C^{\perp}\) est un sous-espace et</p>
+\[\dim C+\dim C^{\perp}=n,\qquad (C^{\perp})^{\perp}=C.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Sous-espace.</strong> \(C^{\perp}\) est l'intersection des noyaux des formes
+linéaires \(v\mapsto\langle u,v\rangle\) pour \(u\in C\) : c'est donc un sous-espace.</p>
+<p><strong>Dimension.</strong> Soit \(G\) une matrice \(k\times n\) dont les lignes forment une
+base de \(C\) (donc \(\rg G=k\)). Par définition,</p>
+\[C^{\perp}=\{v\ ;\ Gv=0\}=\Ker G.\]
+<p>Le théorème du rang appliqué à \(G:\Fq^{n}\to\Fq^{k}\) donne</p>
+\[\dim\Ker G=n-\rg G=n-k,\]
+<p>c'est-à-dire \(\dim C^{\perp}=n-\dim C\).</p>
+<p><strong>Biorthogonal.</strong> L'inclusion \(C\subset(C^{\perp})^{\perp}\) est immédiate :
+tout \(u\in C\) est orthogonal à tout élément de \(C^{\perp}\).</p>
+<p>En appliquant deux fois la formule des dimensions :</p>
+\[\dim(C^{\perp})^{\perp}=n-\dim C^{\perp}=n-(n-k)=k=\dim C.\]
+<p>Une inclusion entre espaces de même dimension finie est une égalité, d'où
+\((C^{\perp})^{\perp}=C\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Attention : sur \(\Fq\), la forme \(\langle\cdot,\cdot\rangle\) <strong>n'est pas un produit
+scalaire</strong> — elle n'est pas définie positive, cette notion n'ayant aucun sens sans ordre
+sur le corps. On n'a donc <em>pas</em> \(E=C\oplus C^{\perp}\) en général.</p>
+<p>La formule des dimensions reste vraie, mais la somme peut ne pas être directe : c'est
+exactement le cas des codes auto-duaux, où \(C=C^{\perp}\).</p>
+</div>
+
+<h3>L'application : matrice génératrice et matrice de contrôle</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Soit \(C\) un code \([n,k]\) de matrice génératrice \(G\) sous forme systématique
+\(G=(I_k\mid A)\). Alors une matrice de contrôle de \(C\) est</p>
+\[H=(-A^{T}\mid I_{n-k}),\]
+<p>c'est-à-dire \(C=\Ker H\) et \(H\) engendre \(C^{\perp}\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Calculons \(GH^{T}\). Avec \(G=(I_k\mid A)\) et \(H^{T}=\begin{pmatrix}-A\\ I_{n-k}\end{pmatrix}\) :</p>
+\[GH^{T}=I_k\cdot(-A)+A\cdot I_{n-k}=-A+A=0.\]
+<p>Donc toute ligne de \(G\) est orthogonale à toute ligne de \(H\), c'est-à-dire
+\(C\subset\Ker H\).</p>
+<p>Par ailleurs \(H\) contient le bloc \(I_{n-k}\), donc \(\rg H=n-k\), et par le théorème du
+rang \(\dim\Ker H=n-(n-k)=k=\dim C\).</p>
+<p>L'inclusion entre espaces de même dimension est une égalité : \(C=\Ker H\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">De la matrice génératrice à la matrice de contrôle</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre># Le code de Hamming [7,4] : de G a H
+A = [[0,1,1],
+     [1,0,1],
+     [1,1,0],
+     [1,1,1]]
+k, n = 4, 7
+
+G = [[1 if i == j else 0 for j in range(k)] + A[i] for i in range(k)]
+# Sur F2, -A^T = A^T
+At = [[A[i][j] for i in range(k)] for j in range(n-k)]
+H = [At[i] + [1 if i == j else 0 for j in range(n-k)] for i in range(n-k)]
+
+print(&quot;G =&quot;, G)
+print(&quot;H =&quot;, H)
+
+# Verification : G H^T = 0
+produit = [[sum(G[i][c]*H[j][c] for c in range(n)) % 2 for j in range(n-k)] for i in range(k)]
+print(&quot;G.H^T =&quot;, produit)</pre><pre class="sortie">G = [[1, 0, 0, 0, 0, 1, 1], [0, 1, 0, 0, 1, 0, 1], [0, 0, 1, 0, 1, 1, 0], [0, 0, 0, 1, 1, 1, 1]]
+H = [[0, 1, 1, 1, 1, 0, 0], [1, 0, 1, 1, 0, 1, 0], [1, 1, 0, 1, 0, 0, 1]]
+G.H^T = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]</pre></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ce \(H\) est exactement ce qui sert à décoder : pour un mot reçu \(y\), le
+<strong>syndrome</strong> \(s=Hy^{T}\) vaut \(0\) si et seulement si \(y\) est un mot du code.
+Sinon, \(s\) désigne l'erreur. Tout le niveau 4 « Codes correcteurs » part de là.</p>
+</div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(C=\Vect\big((1,1,1,1)\big)\subset\F_2^{4}\). Déterminer \(C^{\perp}\), sa dimension,
+et dire si \(C\subset C^{\perp}\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>\(v=(v_1,v_2,v_3,v_4)\in C^{\perp}\) si et seulement si
+\(\langle(1,1,1,1),v\rangle=v_1+v_2+v_3+v_4=0\).</p>
+<p>C'est l'ensemble des mots de <strong>poids pair</strong> :</p>
+\[C^{\perp}=\{0000,1100,1010,1001,0110,0101,0011,1111\},\quad \dim C^{\perp}=3.\]
+<p>Vérification : \(\dim C+\dim C^{\perp}=1+3=4\) ✓</p>
+<p><u>Inclusion.</u> \((1,1,1,1)\) est de poids 4, donc pair : il appartient à \(C^{\perp}\).
+Donc <u>\(C\subset C^{\perp}\)</u>, strictement.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ce couple (code de répétition, code de parité) est l'exemple le plus simple de codes
+duaux l'un de l'autre. Sur \(\R\), une droite incluse dans son orthogonal serait impossible.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Montrer qu'un code auto-dual (\(C=C^{\perp}\)) sur \(\Fq\) a nécessairement une longueur
+\(n\) paire, et que tous ses mots sont isotropes.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Longueur paire.</u> Si \(C=C^{\perp}\), alors \(\dim C=\dim C^{\perp}\). En reportant dans
+la formule des dimensions :</p>
+\[n=\dim C+\dim C^{\perp}=2\dim C,\]
+<p>donc <u>\(n\) est pair</u>, et \(\dim C=n/2\).</p>
+<p><u>Isotropie.</u> Soit \(u\in C\). Comme \(C=C^{\perp}\), on a aussi \(u\in C^{\perp}\), donc
+\(u\) est orthogonal à tout élément de \(C\) — en particulier à lui-même :</p>
+\[\langle u,u\rangle=0.\]
+<p>Tout mot du code est donc isotrope.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Sur \(\F_2\), \(\langle u,u\rangle=\sum u_i^2=\sum u_i\) (car \(u_i^2=u_i\)), donc
+l'isotropie signifie que tous les mots sont de <strong>poids pair</strong>. Un code auto-dual
+binaire est toujours contenu dans le code de parité.</p></div></details></article>

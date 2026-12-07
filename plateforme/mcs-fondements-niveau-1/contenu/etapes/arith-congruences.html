@@ -1,0 +1,101 @@
+<p class="objectif">Calculer dans ℤ/nℤ et justifier que les opérations y sont bien définies.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#quotients">Relations d'équivalence et quotients</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-euclide">Divisibilité, PGCD, algorithme d'Euclide</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-chinois">Le théorème chinois des restes</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-base">Groupes, sous-groupes, ordre d'un élément</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>L'arithmétique modulaire est le terrain de jeu de presque toute la cryptographie à clé publique.</p></div>
+<p class="lead">\(\Z/n\Z\) est l'objet le plus manipulé du master. On l'a construit au niveau 0
+comme quotient ; il s'agit maintenant d'y calculer avec aisance et de savoir exactement quand
+une division est permise.</p>
+
+<h3>L'anneau \(\Z/n\Z\)</h3>
+<div class="retenir"><p class="lab">Structure</p>
+<p>\(\Z/n\Z=\{\bar0,\bar1,\dots,\overline{n-1}\}\) est un anneau commutatif unitaire à \(n\)
+éléments, pour les lois \(\bar a+\bar b=\overline{a+b}\) et \(\bar a\,\bar b=\overline{ab}\)
+(bien définies, cf. le nœud « quotients »).</p>
+</div>
+
+<div class="retenir"><p class="lab">Théorème (inversibles)</p>
+<p>\(\bar a\) est inversible dans \(\Z/n\Z\) si et seulement si \(\pgcd(a,n)=1\).</p>
+<p>En conséquence : <strong>\(\Z/n\Z\) est un corps si et seulement si \(n\) est premier.</strong></p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Équivalence.</strong> C'est le corollaire de Bézout du nœud précédent :
+\(\pgcd(a,n)=1 \iff \exists u,\ au\equiv1\pmod n\).</p>
+<p><strong>Corps.</strong> \(\Z/n\Z\) est un corps si et seulement si tout élément non nul est
+inversible, c'est-à-dire si \(\pgcd(a,n)=1\) pour tout \(a\in\{1,\dots,n-1\}\).</p>
+<p>Si \(n\) est premier, aucun \(a\lt n\) ne partage de facteur avec \(n\) : c'est vrai.</p>
+<p>Si \(n\) n'est pas premier, écrivons \(n=ab\) avec \(1\lt a,b\lt n\). Alors \(\bar a\neq\bar0\) mais
+\(\pgcd(a,n)=a\gt 1\), donc \(\bar a\) n'est pas inversible. Pire, \(\bar a\bar b=\bar n=\bar0\) :
+\(\bar a\) est un diviseur de zéro.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est la raison pour laquelle on travaille modulo un <em>nombre premier</em> dès qu'on veut
+diviser. Dans \(\Z/12\Z\), l'équation \(2x=0\) a deux solutions (\(x=0\) et \(x=6\)) : les
+diviseurs de zéro cassent tous les raisonnements habituels.</p>
+</div>
+
+<h3>Exponentiation rapide</h3>
+<p>Calculer \(a^{e}\bmod n\) par \(e\) multiplications est impossible dès que \(e\) a 2048 bits.
+L'exponentiation binaire ramène le coût à \(O(\log e)\) multiplications.</p>
+
+<div class="retenir"><p class="lab">Principe</p>
+\[a^{e}=\begin{cases}
+\big(a^{e/2}\big)^2 & \text{si } e \text{ est pair,}\\[2pt]
+a\cdot\big(a^{(e-1)/2}\big)^2 & \text{si } e \text{ est impair.}
+\end{cases}\]
+<p>Chaque étape divise \(e\) par deux : il y a \(\lfloor\log_2 e\rfloor+1\) étapes.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Exponentiation modulaire rapide</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def exp_rapide(a, e, n):
+    &quot;a^e mod n en O(log e) multiplications.&quot;
+    resultat, base = 1, a % n
+    while e &gt; 0:
+        if e &amp; 1:
+            resultat = resultat * base % n
+        base = base * base % n
+        e &gt;&gt;= 1
+    return resultat
+
+print(exp_rapide(7, 128, 13))
+print(pow(7, 128, 13))                      # Python le fait nativement
+
+# L&#x27;ordre de grandeur : 2048 bits
+e = 2**2048 - 1
+print(e.bit_length(), &quot;multiplications au plus&quot;)</pre><pre class="sortie">3
+3
+2048 multiplications au plus</pre></div>
+
+<p>2048 multiplications au lieu de \(2^{2048}\) : c'est tout l'écart entre un calcul instantané
+et un calcul impossible. RSA repose entièrement sur cette asymétrie.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification, et les inversibles de ℤ/13ℤ</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>print(power_mod(7, 128, 13))
+R = Integers(13)
+print(R(7)^128)
+print(R.unit_group_order(), [x for x in R if x.is_unit()])</pre><pre class="sortie">3
+3
+12 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Résoudre dans \(\Z/15\Z\) : (a) \(4x=7\) ; (b) \(6x=9\) ; (c) \(6x=7\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>(a)</u> \(\pgcd(4,15)=1\) donc \(4\) est inversible. Euclide : \(15=3\times4+3\),
+\(4=1\times3+1\), d'où \(1=4-3=4-(15-3\times4)=4\times4-15\). Donc \(4^{-1}=4\).</p>
+<p>\(x=4\times7=28=\underline{13}\). Solution unique.</p>
+<p><u>(b)</u> \(\pgcd(6,15)=3\) et \(3\mid9\) : il y a des solutions. On divise tout par 3 :
+l'équation devient \(2x=3\) dans \(\Z/5\Z\). Comme \(2^{-1}=3\) dans \(\Z/5\Z\),
+\(x\equiv 3\times3=9\equiv4\pmod 5\).</p>
+<p>Les solutions dans \(\Z/15\Z\) sont donc \(x\in\{\underline{4,9,14}\}\) : <u>trois</u> solutions.</p>
+<p><u>(c)</u> \(\pgcd(6,15)=3\) et \(3\nmid7\) : <u>aucune solution</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Règle générale : \(ax=b\) dans \(\Z/n\Z\) a des solutions ssi \(d=\pgcd(a,n)\) divise
+\(b\), et il y en a alors exactement \(d\).</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Calculer \(3^{100} \bmod 7\) de deux façons : par exponentiation rapide, puis en utilisant
+le petit théorème de Fermat.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Exponentiation rapide.</u> \(100=1100100_2\). Les carrés successifs modulo 7 :</p>
+<p>\(3^1=3\), \(3^2=2\), \(3^4=4\), \(3^8=2\), \(3^{16}=4\), \(3^{32}=2\), \(3^{64}=4\).</p>
+<p>\(100=64+32+4\), donc \(3^{100}=4\times2\times4=32\equiv\underline{4}\pmod7\).</p>
+<p><u>Par Fermat.</u> \(7\) est premier et \(7\nmid3\), donc \(3^{6}\equiv1\pmod7\).</p>
+<p>\(100=16\times6+4\), donc \(3^{100}=(3^6)^{16}\times3^4\equiv1\times3^4=81=11\times7+4
+\equiv\underline{4}\pmod7\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>La seconde méthode est bien plus rapide : elle réduit l'exposant modulo 6 avant tout
+calcul. C'est le réflexe à avoir dès qu'on connaît l'ordre du groupe — et c'est le nœud
+« (ℤ/nℤ)*, indicatrice d'Euler, Fermat ».</p></div></details></article>

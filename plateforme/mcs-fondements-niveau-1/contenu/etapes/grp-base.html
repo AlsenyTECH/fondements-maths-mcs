@@ -1,0 +1,145 @@
+<p class="objectif">Reconnaître un groupe, calculer l'ordre d'un élément, dresser une table.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-congruences">Congruences et l'anneau ℤ/nℤ</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-lagrange">Le théorème de Lagrange</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>L'ordre d'un élément mesure la sécurité : un générateur d'ordre trop petit rend le logarithme discret facile.</p></div>
+<p class="lead">Le groupe est la structure minimale qui permet de parler de logarithme discret.
+Diffie-Hellman, ElGamal, ECDSA : tous se formulent dans « un groupe cyclique d'ordre premier »,
+sans rien dire de plus. C'est cette abstraction qui permet de remplacer \(\Znz\) par une courbe
+elliptique sans changer une ligne du protocole.</p>
+
+<h3>Définition</h3>
+<div class="retenir"><p class="lab">Groupe</p>
+<p>Un <strong>groupe</strong> est un couple \((G,*)\) où \(*\) est une loi interne sur \(G\)
+telle que :</p>
+<ul>
+<li><strong>associativité</strong> : \(\forall x,y,z,\ (x*y)*z=x*(y*z)\) ;</li>
+<li><strong>neutre</strong> : \(\exists e,\ \forall x,\ x*e=e*x=x\) ;</li>
+<li><strong>inverse</strong> : \(\forall x,\ \exists x',\ x*x'=x'*x=e\).</li>
+</ul>
+<p>Le groupe est <strong>abélien</strong> si de plus \(x*y=y*x\) pour tous \(x,y\).</p>
+<p>L'<strong>ordre</strong> de \(G\), noté \(|G|\), est son cardinal.</p>
+</div>
+
+<p>Les groupes du master, à connaître par cœur :</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Groupe</th><th>Loi</th><th>Ordre</th><th>Où il sert</th></tr></thead><tbody>
+<tr><td>\((\Z/n\Z,+)\)</td><td>addition</td><td>\(n\)</td><td>décalages, chiffrement affine</td></tr>
+<tr><td>\(\Znz\)</td><td>multiplication</td><td>\(\varphi(n)\)</td><td>RSA, Diffie-Hellman</td></tr>
+<tr><td>\(\Fq^{\times}\)</td><td>multiplication</td><td>\(q-1\)</td><td>AES, codes BCH</td></tr>
+<tr><td>\(E(\Fq)\)</td><td>loi de corde-tangente</td><td>\(\approx q\)</td><td>ECDH, ECDSA</td></tr>
+<tr><td>\(S_n\)</td><td>composition</td><td>\(n!\)</td><td>permutations, S-boîtes</td></tr>
+</tbody></table></div>
+
+<h3>Unicité du neutre et de l'inverse</h3>
+<div class="retenir"><p class="lab">Proposition</p>
+<p>Dans un groupe, le neutre est unique et chaque élément a un unique inverse.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Neutre.</strong> Soient \(e\) et \(e'\) deux neutres. Alors</p>
+\[e = e*e' \quad(\text{car } e' \text{ est neutre à droite})\]
+\[e*e' = e' \quad(\text{car } e \text{ est neutre à gauche}).\]
+<p>Donc \(e=e'\).</p>
+<p><strong>Inverse.</strong> Soient \(x'\) et \(x''\) deux inverses de \(x\). Alors</p>
+\[x'=x'*e=x'*(x*x'')=(x'*x)*x''=e*x''=x''.\]
+<p>L'associativité est ce qui rend ce calcul possible : c'est elle qui porte toute la preuve.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Sous-groupes</h3>
+<div class="retenir"><p class="lab">Caractérisation</p>
+<p>\(H\subset G\) est un sous-groupe si et seulement si</p>
+<ul>
+<li>\(H\neq\emptyset\) (en pratique : \(e\in H\)), et</li>
+<li>\(\forall x,y\in H,\ x*y^{-1}\in H\).</li>
+</ul>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Le sens direct est immédiat. Montrons la réciproque.</p>
+<p>Soit \(x\in H\) (possible car \(H\neq\emptyset\)). En prenant \(y=x\) dans le critère :
+\(x*x^{-1}=e\in H\).</p>
+<p>Soit \(y\in H\). En prenant le couple \((e,y)\) : \(e*y^{-1}=y^{-1}\in H\), donc \(H\) est
+stable par inverse.</p>
+<p>Soient \(x,y\in H\). Comme \(y^{-1}\in H\), le critère appliqué à \((x,y^{-1})\) donne
+\(x*(y^{-1})^{-1}=x*y\in H\) : \(H\) est stable par la loi.</p>
+<p>L'associativité est héritée de \(G\). Donc \(H\) est un groupe.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Ordre d'un élément</h3>
+<div class="retenir"><p class="lab">Définition et propriété</p>
+<p>Soit \(G\) fini et \(x\in G\). L'<strong>ordre</strong> de \(x\), noté \(\ord(x)\), est le plus
+petit entier \(k\ge1\) tel que \(x^{k}=e\).</p>
+<p><strong>Propriété fondamentale.</strong> \(x^{m}=e \iff \ord(x)\mid m\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Notons \(d=\ord(x)\), qui existe : les puissances \(x,x^2,x^3,\dots\) ne peuvent pas être
+toutes distinctes dans un ensemble fini, donc \(x^{i}=x^{j}\) pour certains \(i\lt j\), d'où
+\(x^{j-i}=e\) avec \(j-i\ge1\).</p>
+<p><strong>(\(\Leftarrow\))</strong> Si \(d\mid m\), écrivons \(m=dk\) ; alors
+\(x^{m}=(x^{d})^{k}=e^{k}=e\).</p>
+<p><strong>(\(\Rightarrow\))</strong> Supposons \(x^{m}=e\). Division euclidienne : \(m=dq+r\)
+avec \(0\le r\lt d\). Alors</p>
+\[e=x^{m}=(x^{d})^{q}*x^{r}=e*x^{r}=x^{r}.\]
+<p>Si \(r\gt 0\), cela contredirait la minimalité de \(d\). Donc \(r=0\), c'est-à-dire \(d\mid m\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est <em>la</em> propriété à réflexe en cryptographie. Quand on veut savoir si un générateur
+candidat \(g\) est d'ordre \(q\) dans un groupe d'ordre \(N\), on ne calcule jamais l'ordre : on
+vérifie que \(g^{q}=e\) et que \(g^{q/p}\neq e\) pour chaque premier \(p\mid q\). Deux
+exponentiations au lieu d'une recherche exhaustive.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Les ordres dans (ℤ/13ℤ)*</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def ordre(x, n):
+    &quot;Ordre de x dans (Z/nZ)* par recherche directe.&quot;
+    k, y = 1, x % n
+    while y != 1:
+        y = y * x % n
+        k += 1
+    return k
+
+n = 13
+for x in range(1, n):
+    print(x, ordre(x, n))</pre><pre class="sortie">1 1
+2 12
+3 3
+4 6
+5 4
+6 12
+7 12
+8 4
+9 3
+10 6
+11 12
+12 2</pre></div>
+
+<p>Tous les ordres divisent 12, qui est l'ordre du groupe : c'est le théorème de Lagrange,
+objet du nœud suivant. Les éléments d'ordre 12 — ici \(2, 6, 7, 11\) — sont les générateurs.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>G = Integers(13).unit_group()
+print(G.order())
+R = Integers(13)
+print([(x, R(x).multiplicative_order()) for x in range(1, 13)])</pre><pre class="sortie">12
+[(1, 1), (2, 12), (3, 3), (4, 6), (5, 4), (6, 12), (7, 12), (8, 4), (9, 3), (10, 6), (11, 12), (12, 2)]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Montrer que l'ensemble \(H=\{x\in\Znz\ ;\ x^2=1\}\) est un sous-groupe de \(\Znz\).
+Le déterminer pour \(n=8\), puis pour \(n=15\). Que remarque-t-on ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Sous-groupe.</u> \(1\in H\) donc \(H\neq\emptyset\). Soient \(x,y\in H\) ; alors</p>
+\[(xy^{-1})^2=x^2(y^{-1})^2=x^2(y^2)^{-1}=1\cdot1^{-1}=1,\]
+<p>(on utilise la commutativité de \(\Znz\)), donc \(xy^{-1}\in H\). C'est un sous-groupe.</p>
+<p><u>\(n=8\).</u> \((\Z/8\Z)^{\times}=\{1,3,5,7\}\). Or \(3^2=9=1\), \(5^2=25=1\),
+\(7^2=49=1\). Donc \(H=\{1,3,5,7\}\) : <u>le groupe tout entier</u>.</p>
+<p><u>\(n=15\).</u> \(1^2=1\), \(4^2=16=1\), \(11^2=121=8\times15+1=1\), \(14^2=196=13\times15+1=1\).
+Donc \(H=\{1,4,11,14\}\), de cardinal 4 dans un groupe d'ordre \(\varphi(15)=8\).</p>
+<p><u>Remarque.</u> Dans les deux cas \(|H|\gt 2\) : il y a plus de deux racines carrées de 1.
+C'est impossible dans un corps, donc \(\Z/8\Z\) et \(\Z/15\Z\) n'en sont pas.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est exactement l'anomalie qu'exploite Miller-Rabin, et celle qui permet de
+factoriser : \(\pgcd(4-1,15)=3\) et \(\pgcd(4+1,15)=5\).</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(G\) un groupe dans lequel \(x^2=e\) pour tout \(x\). Montrer que \(G\) est abélien.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>L'hypothèse \(x^2=e\) signifie \(x=x^{-1}\) pour tout \(x\) : chaque élément est son propre
+inverse.</p>
+<p>Soient \(x,y\in G\). Appliquons l'hypothèse à l'élément \(xy\) :</p>
+\[xy=(xy)^{-1}=y^{-1}x^{-1}=yx,\]
+<p>la dernière égalité venant de \(y^{-1}=y\) et \(x^{-1}=x\).</p>
+<p>Donc \(xy=yx\) : <u>\(G\) est abélien</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Un tel groupe est un espace vectoriel sur \(\F_2\). C'est le cas de
+\((\{0,1\}^{n},\oplus)\), le groupe du XOR, omniprésent en cryptographie symétrique :
+chiffrer deux fois avec la même clé redonne le clair.</p></div></details></article>

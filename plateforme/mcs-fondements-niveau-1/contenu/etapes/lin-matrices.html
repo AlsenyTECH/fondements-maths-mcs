@@ -1,0 +1,139 @@
+<p class="objectif">Mener un pivot de Gauss sur 𝔽q et en lire le rang et le noyau.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-ev">Espaces vectoriels, bases, dimension</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-dualite">Dualité et orthogonalité</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-reduction">Réduction, polynôme minimal</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#tan-crible">Le crible quadratique</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#ia-apprentissage">L'apprentissage vu comme estimation</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Le décodage par syndrome et la cryptanalyse linéaire sont des pivots de Gauss sur 𝔽2.</p></div>
+<p class="lead">Le pivot de Gauss sur \(\Fq\) est l'algorithme le plus utilisé du master après
+Euclide : il décode les codes linéaires, résout les systèmes de la cryptanalyse linéaire, et
+calcule les rangs partout. Sur \(\F_2\), il devient d'une simplicité redoutable — il n'y a plus
+de division.</p>
+
+<h3>Le pivot, sur un corps quelconque</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Toute matrice \(A\in\mathcal M_{m,n}(K)\) peut être transformée, par opérations élémentaires
+sur les lignes, en une unique matrice <strong>échelonnée réduite</strong>.</p>
+<p>Le nombre de pivots obtenus est le <strong>rang</strong> de \(A\) ; il ne dépend pas des
+opérations effectuées.</p>
+<p>Coût : \(O(mn\min(m,n))\) opérations dans \(K\).</p>
+</div>
+
+<div class="retenir"><p class="lab">Théorème du rang</p>
+<p>Pour \(u:E\to F\) linéaire avec \(E\) de dimension finie :</p>
+\[\dim E=\dim\Ker u+\rg u.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Soit \((v_1,\dots,v_k)\) une base de \(\Ker u\), complétée en une base
+\((v_1,\dots,v_k,w_1,\dots,w_r)\) de \(E\) (théorème de la base incomplète). On a
+\(\dim E=k+r\).</p>
+<p>Montrons que \(\big(u(w_1),\dots,u(w_r)\big)\) est une base de \(\Img u\).</p>
+<p><strong>Génératrice.</strong> Soit \(y=u(x)\in\Img u\). Décomposons
+\(x=\sum\alpha_iv_i+\sum\beta_jw_j\). Comme \(u(v_i)=0\),</p>
+\[y=u(x)=\sum_j\beta_j\,u(w_j).\]
+<p><strong>Libre.</strong> Supposons \(\sum\beta_ju(w_j)=0\), c'est-à-dire
+\(u\big(\sum\beta_jw_j\big)=0\). Alors \(\sum\beta_jw_j\in\Ker u\), donc il s'écrit
+\(\sum\alpha_iv_i\). D'où</p>
+\[\sum_i\alpha_iv_i-\sum_j\beta_jw_j=0.\]
+<p>La famille \((v_i,w_j)\) étant une base de \(E\), tous les coefficients sont nuls ; en
+particulier \(\beta_j=0\) pour tout \(j\).</p>
+<p>Donc \(\rg u=r\) et \(\dim E=k+r=\dim\Ker u+\rg u\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ce théorème est le premier théorème d'isomorphisme (nœud « Les théorèmes d'isomorphisme »)
+appliqué aux espaces vectoriels : \(E/\Ker u\simeq\Img u\), et on prend les dimensions. Dès
+qu'on a compris une version, les autres sont gratuites.</p>
+</div>
+
+<h3>Le pivot sur \(\F_2\)</h3>
+<p>Sur \(\F_2\), les seuls scalaires sont 0 et 1 : multiplier une ligne ne sert à rien, et
+« ajouter \(\lambda L_i\) à \(L_j\) » devient un simple XOR. Une ligne se représente alors par
+un entier, et l'opération élémentaire tient en un `^=`.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le pivot de Gauss sur 𝔽₂, en XOR</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def rang_f2(lignes, n):
+    &quot;Pivot de Gauss sur F2. Chaque ligne est un entier dont les bits sont les coefficients.&quot;
+    lignes, rang = list(lignes), 0
+    for col in reversed(range(n)):               # on traite les colonnes de gauche a droite
+        bit = 1 &lt;&lt; col
+        pivot = next((i for i in range(rang, len(lignes)) if lignes[i] &amp; bit), None)
+        if pivot is None:
+            continue
+        lignes[rang], lignes[pivot] = lignes[pivot], lignes[rang]
+        for i in range(len(lignes)):
+            if i != rang and lignes[i] &amp; bit:
+                lignes[i] ^= lignes[rang]        # l&#x27;operation elementaire : un XOR
+        rang += 1
+    return rang, lignes
+
+# La matrice generatrice du code de Hamming [7,4], en binaire
+G = [0b1000011, 0b0100101, 0b0010110, 0b0001111]
+r, ech = rang_f2(G, 7)
+print(&quot;rang :&quot;, r)
+print([format(l, &#x27;07b&#x27;) for l in ech])
+
+# Une famille liee : la 4e ligne est la somme des trois premieres
+H = [0b1100, 0b1010, 0b1001, 0b1111]
+print(&quot;rang :&quot;, rang_f2(H, 4)[0], &quot;sur 4 lignes&quot;)</pre><pre class="sortie">rang : 4
+[&#x27;1000011&#x27;, &#x27;0100101&#x27;, &#x27;0010110&#x27;, &#x27;0001111&#x27;]
+rang : 3 sur 4 lignes</pre></div>
+
+<p>Sur \(\F_2\), le pivot de Gauss d'une matrice \(n\times n\) coûte \(O(n^3)\) opérations
+<em>sur des mots machine entiers</em> : on traite 64 colonnes par instruction. C'est pourquoi
+les attaques par décodage sur \(\F_2\) sont redoutablement efficaces en pratique.</p>
+
+<h3>Résoudre un système</h3>
+<div class="retenir"><p class="lab">Structure des solutions</p>
+<p>L'ensemble des solutions de \(AX=B\) est :</p>
+<ul>
+<li><strong>vide</strong> si \(\rg(A)\neq\rg(A|B)\) ;</li>
+<li>sinon, \(X_0+\Ker A\), un sous-espace affine de dimension \(n-\rg A\).</li>
+</ul>
+<p>Sur \(\Fq\), il y a donc \(0\) ou exactement \(q^{\,n-\rg A}\) solutions.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Supposons une solution \(X_0\) connue. Alors</p>
+\[AX=B \iff AX=AX_0 \iff A(X-X_0)=0 \iff X-X_0\in\Ker A.\]
+<p>L'ensemble des solutions est donc \(X_0+\Ker A\).</p>
+<p>Son cardinal est celui de \(\Ker A\), qui est un espace vectoriel de dimension
+\(n-\rg A\) par le théorème du rang, donc de cardinal \(q^{\,n-\rg A}\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Résolution sur 𝔽₂</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>A = matrix(GF(2), [[1,0,1,1],[0,1,1,0],[1,1,0,1]])
+print(A.rank(), A.right_kernel().dimension())
+print(A.echelon_form())
+b = vector(GF(2), [1,0,1])
+print(A.solve_right(b))
+print(len(A.right_kernel().list()), &quot;solutions&quot;)</pre><pre class="sortie">2 2
+[1 0 1 1]
+[0 1 1 0]
+[0 0 0 0]
+(1, 0, 0, 0)
+4 solutions</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Sur \(\F_2\), déterminer le rang et une base du noyau de</p>
+\[A=\begin{pmatrix}1&1&0&1\\0&1&1&1\\1&0&1&0\end{pmatrix}.\]
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Pivot.</u> \(L_3\leftarrow L_3+L_1\) (sur \(\F_2\), ajouter = soustraire) :</p>
+\[\begin{pmatrix}1&1&0&1\\0&1&1&1\\0&1&1&1\end{pmatrix}\]
+<p>\(L_3\leftarrow L_3+L_2\) :</p>
+\[\begin{pmatrix}1&1&0&1\\0&1&1&1\\0&0&0&0\end{pmatrix}\]
+<p>Puis \(L_1\leftarrow L_1+L_2\) pour réduire :</p>
+\[\begin{pmatrix}1&0&1&0\\0&1&1&1\\0&0&0&0\end{pmatrix}\]
+<p>Il y a 2 pivots (colonnes 1 et 2), donc <u>\(\rg A=2\)</u>.</p>
+<p><u>Noyau.</u> \(\dim\Ker A=4-2=2\). Le système réduit s'écrit
+\(x_1=x_3\), \(x_2=x_3+x_4\), avec \(x_3,x_4\) libres.</p>
+<p>\(x_3=1,x_4=0\) donne \((1,1,1,0)\) ; \(x_3=0,x_4=1\) donne \((0,1,0,1)\).</p>
+\[\Ker A=\Vect\big((1,1,1,0),\ (0,1,0,1)\big),\qquad |\Ker A|=2^2=4.\]
+</div><div class="prof"><p class="lab">Remarque</p><p>Vérification rapide : \(A\cdot(1,1,1,0)^{T}=(1+1,\ 1+1,\ 1+1)=(0,0,0)\) ✓</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(A\in\mathcal M_n(\Fq)\). Montrer que les conditions suivantes sont équivalentes :
+\(A\) inversible, \(\rg A=n\), \(\Ker A=\{0\}\), \(\det A\neq0\). Combien y a-t-il de matrices
+inversibles \(n\times n\) sur \(\Fq\) ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Équivalences.</u> Par le théorème du rang, \(\rg A=n\iff\dim\Ker A=0\iff\Ker A=\{0\}\),
+c'est-à-dire \(A\) injective. En dimension finie égale, injective \(\iff\) bijective
+\(\iff\) inversible. L'équivalence avec \(\det A\neq0\) est la caractérisation habituelle,
+valable sur tout corps.</p>
+<p><u>Comptage.</u> Une matrice est inversible si et seulement si ses colonnes forment une base
+de \(\Fq^{n}\). Le nombre de bases a été calculé au nœud « Espaces vectoriels, bases,
+dimension » :</p>
+\[|GL_n(\Fq)|=(q^{n}-1)(q^{n}-q)\cdots(q^{n}-q^{n-1}).\]
+<p>Par exemple \(|GL_3(\F_2)|=(8-1)(8-2)(8-4)=7\times6\times4=\underline{168}\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ce groupe \(GL_n(\F_2)\) intervient directement dans McEliece : la clé privée contient
+une matrice inversible aléatoire de \(GL_k(\F_2)\), qui masque la structure du code.</p></div></details></article>

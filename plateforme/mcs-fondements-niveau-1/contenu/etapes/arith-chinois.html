@@ -1,0 +1,139 @@
+<p class="objectif">Résoudre un système de congruences et décomposer ℤ/nℤ en produit.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-congruences">Congruences et l'anneau ℤ/nℤ</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-euler">(ℤ/nℤ)*, indicatrice d'Euler, Fermat</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-abeliens">Structure des groupes abéliens finis</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-2.html#ann-chinois">Le théorème chinois dans un anneau</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Accélère le déchiffrement RSA d'un facteur quatre, et c'est aussi la faille exploitée par certaines attaques par fautes.</p></div>
+<p class="lead">Le théorème chinois casse un gros problème modulaire en plusieurs petits,
+indépendants. C'est une accélération (le déchiffrement RSA en CRT est quatre fois plus rapide)
+et c'est aussi une faiblesse (les attaques par fautes de Bellcore l'exploitent).</p>
+
+<h3>L'énoncé</h3>
+<div class="retenir"><p class="lab">Théorème chinois des restes</p>
+<p>Soient \(m_1,\dots,m_k\) deux à deux premiers entre eux, et \(M=m_1\cdots m_k\).
+Alors l'application</p>
+\[\varphi:\ \Z/M\Z\ \longrightarrow\ \Z/m_1\Z\times\dots\times\Z/m_k\Z,
+\qquad \bar x\longmapsto(\bar x,\dots,\bar x)\]
+<p>est un <strong>isomorphisme d'anneaux</strong>.</p>
+<p>Autrement dit : le système \(x\equiv a_i \pmod{m_i}\) admet une solution, unique modulo \(M\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>\(\varphi\) est bien définie et c'est un morphisme.</strong> Si \(x\equiv y\pmod M\),
+alors \(m_i\mid M\mid x-y\) donc \(x\equiv y\pmod{m_i}\) pour tout \(i\). La compatibilité avec
+\(+\) et \(\times\) est immédiate puisque chaque composante est une réduction.</p>
+<p><strong>\(\varphi\) est injective.</strong> Soit \(x\in\Ker\varphi\) : \(m_i\mid x\) pour tout
+\(i\). Les \(m_i\) étant deux à deux premiers entre eux, leur produit divise \(x\) — on le montre
+par récurrence : si \(m_1\cdots m_j\mid x\) et \(m_{j+1}\mid x\), comme
+\(\pgcd(m_1\cdots m_j,\ m_{j+1})=1\), le lemme de Gauss donne \(m_1\cdots m_{j+1}\mid x\).</p>
+<p>Donc \(M\mid x\), c'est-à-dire \(\bar x=\bar0\) : le noyau est trivial.</p>
+<p><strong>\(\varphi\) est surjective.</strong> Les deux ensembles ont le même cardinal \(M\), et
+une application injective entre ensembles finis de même cardinal est bijective (cf. le nœud
+« Ensembles, applications, cardinaux »).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Remarque la structure de cette preuve : injectivité directe, puis surjectivité <em>par
+comptage</em>. C'est un schéma qui revient sans arrêt en algèbre finie, et qui évite une
+construction explicite pénible.</p>
+</div>
+
+<h3>La construction explicite</h3>
+<p>La preuve par comptage ne donne pas la solution. Pour l'obtenir, on construit des
+« idempotents » :</p>
+
+<div class="retenir"><p class="lab">Formule de reconstruction</p>
+<p>Posons \(M_i=M/m_i\). Comme \(\pgcd(M_i,m_i)=1\), soit \(N_i=M_i^{-1}\bmod m_i\). Alors</p>
+\[x=\sum_{i=1}^{k} a_i\,M_i\,N_i \pmod M\]
+<p>est l'unique solution du système.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Fixons \(j\) et réduisons \(x\) modulo \(m_j\).</p>
+<p>Pour \(i\neq j\), \(m_j\) divise \(M_i=M/m_i\) (car \(m_j\) est l'un des facteurs de \(M_i\)),
+donc le terme \(a_iM_iN_i\) est nul modulo \(m_j\).</p>
+<p>Il ne reste que le terme \(i=j\) :</p>
+\[x\equiv a_jM_jN_j\equiv a_j\times 1 = a_j \pmod{m_j},\]
+<p>par définition de \(N_j\). Donc \(x\) est bien solution, et l'unicité modulo \(M\) vient de
+l'injectivité démontrée plus haut.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le théorème chinois, rendu effectif</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def crt(restes, modules):
+    &quot;Reconstruction chinoise explicite.&quot;
+    M = 1
+    for m in modules:
+        M *= m
+    x = 0
+    for a, m in zip(restes, modules):
+        Mi = M // m
+        Ni = pow(Mi, -1, m)          # inverse modulaire (Python 3.8+)
+        x += a * Mi * Ni
+    return x % M
+
+# x = 2 mod 3, x = 3 mod 5, x = 2 mod 7   (le probleme de Sun Zi)
+x = crt([2, 3, 2], [3, 5, 7])
+print(x, [x % m for m in (3, 5, 7)])</pre><pre class="sortie">23 [2, 3, 2]</pre></div>
+
+<h3>L'application à RSA</h3>
+<p>Déchiffrer, c'est calculer \(m=c^{d}\bmod n\) avec \(n=pq\). Au lieu de travailler modulo
+\(n\) (2048 bits), on travaille modulo \(p\) et \(q\) (1024 bits chacun), puis on recombine.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le déchiffrement RSA, direct puis en CRT</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>p, q = 1000003, 1000033                    # deux premiers (petits, pour l&#x27;exemple)
+n, phi = p*q, (p-1)*(q-1)
+e = 65537
+d = pow(e, -1, phi)
+m = 123456789
+
+c = pow(m, e, n)                           # chiffrement
+
+# Dechiffrement direct
+m1 = pow(c, d, n)
+
+# Dechiffrement en CRT : deux exponentiations deux fois plus petites
+dp, dq = d % (p-1), d % (q-1)
+mp, mq = pow(c, dp, p), pow(c, dq, q)
+qinv = pow(q, -1, p)
+h = qinv * (mp - mq) % p
+m2 = mq + h*q                              # recombinaison (Garner)
+
+print(m1, m2, m1 == m2 == m)</pre><pre class="sortie">123456789 123456789 True</pre></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Le coût d'une exponentiation modulaire est cubique en la taille du module. Diviser la taille
+par deux divise donc le coût par huit, et comme il y a deux exponentiations au lieu d'une, le
+gain net est d'un facteur quatre. C'est pour cette raison que toutes les implémentations
+sérieuses de RSA utilisent le CRT.</p>
+<p>Revers de la médaille : si une erreur matérielle survient pendant le calcul de \(m_p\) mais
+pas de \(m_q\), alors \(\pgcd(m_2^{e}-c,\ n)\) donne \(q\) directement. C'est l'attaque de
+Bellcore, et c'est pourquoi les cartes à puce vérifient leur propre résultat avant de le sortir.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification et lecture de l'isomorphisme</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>print(crt([2, 3, 2], [3, 5, 7]))
+print(CRT_list([2, 3, 2], [3, 5, 7]))
+# L&#x27;isomorphisme, vu comme tel
+Z15 = Integers(15)
+print([(x, (x % 3, x % 5)) for x in range(15)][:6])</pre><pre class="sortie">23
+23
+[(0, (0, 0)), (1, (1, 1)), (2, (2, 2)), (3, (0, 3)), (4, (1, 4)), (5, (2, 0))]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Résoudre le système \(x\equiv1\pmod4\), \(x\equiv2\pmod{9}\), \(x\equiv3\pmod{25}\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Les modules \(4,9,25\) sont deux à deux premiers entre eux, \(M=4\times9\times25=900\).</p>
+<p><u>Calcul des \(M_i\) et \(N_i\).</u></p>
+<p>\(M_1=225\) ; \(225\equiv1\pmod4\) donc \(N_1=1\).</p>
+<p>\(M_2=100\) ; \(100\equiv1\pmod9\) donc \(N_2=1\).</p>
+<p>\(M_3=36\) ; \(36\equiv11\pmod{25}\), et \(11\times16=176=7\times25+1\) donc \(N_3=16\).</p>
+<p><u>Reconstruction.</u></p>
+\[x=1\cdot225\cdot1+2\cdot100\cdot1+3\cdot36\cdot16=225+200+1728=2153.\]
+<p>\(2153=2\times900+353\), donc \(x\equiv\underline{353}\pmod{900}\).</p>
+<p><u>Vérification.</u> \(353=88\times4+1\) ✓, \(353=39\times9+2\) ✓, \(353=14\times25+3\) ✓.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Vérifie toujours les trois congruences à la fin : la reconstruction est un calcul
+long où une erreur d'inverse passe facilement inaperçue.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Montrer que \(\Z/6\Z\simeq\Z/2\Z\times\Z/3\Z\) mais que \(\Z/4\Z\not\simeq\Z/2\Z\times\Z/2\Z\).
+Quelle hypothèse du théorème est en cause ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Premier cas.</u> \(\pgcd(2,3)=1\), le théorème chinois s'applique directement.</p>
+<p><u>Second cas.</u> \(\pgcd(2,2)=2\neq1\) : l'hypothèse « deux à deux premiers entre eux »
+est en défaut, le théorème ne dit rien.</p>
+<p>Et en effet les deux anneaux ne sont pas isomorphes. Dans \(\Z/4\Z\), l'élément \(\bar1\) est
+d'ordre additif 4. Dans \(\Z/2\Z\times\Z/2\Z\), tout élément \((a,b)\) vérifie
+\((a,b)+(a,b)=(0,0)\) : tous les éléments sont d'ordre au plus 2.</p>
+<p>Un isomorphisme préservant l'ordre des éléments, <u>il ne peut pas en exister</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ces deux anneaux à 4 éléments sont les deux seuls groupes abéliens d'ordre 4 :
+\(\Z/4\Z\) (cyclique) et le groupe de Klein. On les reverra au nœud « Structure des groupes
+abéliens finis ».</p></div></details></article>

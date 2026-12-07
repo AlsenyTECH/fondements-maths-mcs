@@ -1,0 +1,127 @@
+<p class="objectif">Appliquer le premier théorème d'isomorphisme pour identifier un quotient.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-morphismes">Morphismes, sous-groupes distingués, quotients</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-abeliens">Structure des groupes abéliens finis</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Sert à prouver que deux groupes apparemment différents portent le même problème de logarithme discret.</p></div>
+<p class="lead">Le premier théorème d'isomorphisme est l'outil qui permet d'<em>identifier</em>
+un quotient au lieu de le décrire élément par élément. C'est lui qui montre que deux groupes
+d'apparence très différente portent le même problème de logarithme discret.</p>
+
+<h3>Le théorème</h3>
+<div class="retenir"><p class="lab">Premier théorème d'isomorphisme</p>
+<p>Soit \(f:G\to G'\) un morphisme de groupes. Alors</p>
+\[G/\Ker f\ \simeq\ \Img f.\]
+<p>Plus précisément, \(\bar f:\overline{x}\mapsto f(x)\) est un isomorphisme bien défini de
+\(G/\Ker f\) sur \(\Img f\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Posons \(K=\Ker f\), qui est distingué (nœud précédent), donc \(G/K\) est bien un groupe.</p>
+<p><strong>\(\bar f\) est bien définie.</strong> Si \(\overline{x}=\overline{y}\), alors
+\(xy^{-1}\in K\), donc \(f(xy^{-1})=e'\), c'est-à-dire \(f(x)=f(y)\). Le choix du représentant
+n'influe pas.</p>
+<p><strong>C'est un morphisme.</strong>
+\(\bar f(\overline{x}\,\overline{y})=\bar f(\overline{xy})=f(xy)=f(x)f(y)
+=\bar f(\overline{x})\bar f(\overline{y})\).</p>
+<p><strong>Injective.</strong> Si \(\bar f(\overline{x})=e'\), alors \(f(x)=e'\) donc \(x\in K\),
+c'est-à-dire \(\overline{x}=\overline{e}\). Le noyau de \(\bar f\) est trivial.</p>
+<p><strong>Surjective sur \(\Img f\).</strong> Immédiat : tout élément de \(\Img f\) s'écrit
+\(f(x)=\bar f(\overline{x})\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="retenir"><p class="lab">Corollaire (comptage)</p>
+<p>Si \(G\) est fini :</p>
+\[|G|=|\Ker f|\cdot|\Img f|.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Par Lagrange, \(|G/\Ker f|=\dfrac{|G|}{|\Ker f|}\). Le théorème donne
+\(|G/\Ker f|=|\Img f|\), d'où le résultat.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est le théorème du rang de l'algèbre linéaire, dans un cadre plus général :
+\(\dim E=\dim\Ker u+\dim\Img u\). On le retrouvera encore pour les anneaux et les modules.
+Retenir le schéma plutôt que les trois énoncés séparés.</p>
+</div>
+
+<h3>Trois usages concrets</h3>
+
+<div class="retenir"><p class="lab">Application 1 — identifier un quotient</p>
+<p>\(\Z/n\Z\simeq\) le groupe des racines \(n\)-ièmes de l'unité dans \(\C^{\times}\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Considérons \(f:\Z\to\C^{\times},\ k\mapsto e^{2i\pi k/n}\).</p>
+<p>C'est un morphisme de \((\Z,+)\) dans \((\C^{\times},\times)\) car
+\(f(k+l)=e^{2i\pi(k+l)/n}=f(k)f(l)\).</p>
+<p>Son noyau est \(\{k\ ;\ e^{2i\pi k/n}=1\}=\{k\ ;\ n\mid k\}=n\Z\), et son image est
+\(\mu_n=\{z\ ;\ z^{n}=1\}\).</p>
+<p>Le théorème donne \(\Z/n\Z\simeq\mu_n\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="retenir"><p class="lab">Application 2 — le logarithme discret est un isomorphisme</p>
+<p>Si \(G=\langle g\rangle\) est cyclique d'ordre \(n\), l'application
+\(\log_g:G\to\Z/n\Z\) est un isomorphisme.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>C'est l'inverse de l'isomorphisme \(\psi:\Z/n\Z\to G,\ \bar k\mapsto g^{k}\) construit au
+nœud « Groupes cycliques et générateurs ».</p>
+<p>La propriété de morphisme s'écrit \(\log_g(xy)=\log_g(x)+\log_g(y)\) : c'est exactement la
+règle du logarithme, transposée dans un groupe fini.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ce résultat est troublant la première fois : <em>tout</em> groupe cyclique d'ordre \(n\) est
+isomorphe à \(\Z/n\Z\), où le logarithme discret est trivial (c'est une division !).
+La difficulté n'est donc pas dans la <strong>structure</strong> du groupe, mais dans sa
+<strong>représentation</strong> : l'isomorphisme existe, mais le calculer est précisément le
+problème qu'on suppose difficile. Toute la cryptographie à clé publique vit dans cet écart
+entre « exister » et « savoir calculer ».</p>
+</div>
+
+<div class="retenir"><p class="lab">Application 3 — la signature d'une permutation</p>
+<p>\(\varepsilon:S_n\to\{\pm1\}\) est un morphisme surjectif pour \(n\ge2\), de noyau \(A_n\).
+Donc \(S_n/A_n\simeq\{\pm1\}\) et \(|A_n|=n!/2\).</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le logarithme discret comme morphisme, et le comptage</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre># Le logarithme discret est bien un morphisme... quand on sait le calculer
+p, g = 31, 3
+dlog = {pow(g, k, p): k for k in range(30)}
+
+x, y = 7, 11
+print(dlog[x], dlog[y], dlog[x*y % p])
+print((dlog[x] + dlog[y]) % 30)      # log(xy) = log(x) + log(y) mod 30
+
+# |G| = |Ker| x |Im| sur le morphisme carre
+carre = lambda a: a*a % p
+noyau = [a for a in range(1, p) if carre(a) == 1]
+image = sorted({carre(a) for a in range(1, p)})
+print(len(noyau), len(image), len(noyau) * len(image))</pre><pre class="sortie">28 23 21
+21
+2 15 30</pre></div>
+
+<p>\(\log(7)=28\), \(\log(11)=23\), et \(28+23=51\equiv21 \pmod{30}\) : c'est bien
+\(\log(7\times11)\). Le logarithme discret transforme la multiplication en addition — exactement
+comme le logarithme réel.</p>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(f:\R\to\C^{\times},\ t\mapsto e^{it}\). Déterminer \(\Ker f\) et \(\Img f\), puis
+identifier \(\R/\Ker f\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Morphisme.</u> \(f(s+t)=e^{i(s+t)}=e^{is}e^{it}=f(s)f(t)\) : morphisme de \((\R,+)\) dans
+\((\C^{\times},\times)\).</p>
+<p><u>Noyau.</u> \(e^{it}=1 \iff t\in2\pi\Z\), donc \(\Ker f=2\pi\Z\).</p>
+<p><u>Image.</u> \(\Img f=\{z\in\C\ ;\ |z|=1\}=\mathbb U\), le cercle unité.</p>
+<p><u>Identification.</u> Le théorème donne</p>
+\[\R/2\pi\Z\ \simeq\ \mathbb U.\]
+<p>C'est la formalisation de « l'angle est défini modulo \(2\pi\) ».</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>On avait rencontré \(\R/\Z\) à l'exercice du nœud « Relations d'équivalence et
+quotients ». On sait maintenant le <em>nommer</em> : c'est le cercle, et l'isomorphisme est
+explicite.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soient \(m,n\ge1\) avec \(d=\pgcd(m,n)\). Déterminer l'image du morphisme
+\(f:\Z/n\Z\to\Z/n\Z,\ \bar x\mapsto \overline{mx}\), ainsi que son noyau. Vérifier le corollaire
+de comptage.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Bien défini.</u> Si \(x\equiv x'\pmod n\), alors \(mx\equiv mx'\pmod n\). ✓</p>
+<p><u>Image.</u> \(\Img f=\{\overline{mx}\ ;\ x\in\Z\}=m\Z/n\Z\). Or l'ensemble
+\(\{mx+ny\}\) est l'ensemble des multiples de \(d=\pgcd(m,n)\) (Bézout), donc</p>
+\[\Img f=d\,\Z/n\Z=\{\bar0,\bar d,\overline{2d},\dots\},\quad\text{de cardinal } n/d.\]
+<p><u>Noyau.</u> \(\overline{mx}=\bar0 \iff n\mid mx \iff \frac nd \mid \frac md x\). Comme
+\(\pgcd(\frac nd,\frac md)=1\), Gauss donne \(\frac nd\mid x\).</p>
+<p>Donc \(\Ker f=\frac nd\Z/n\Z\), de cardinal \(d\).</p>
+<p><u>Comptage.</u> \(|\Ker f|\cdot|\Img f|=d\times\frac nd=n=|\Z/n\Z\)| ✓</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>On retrouve au passage le résultat du nœud « Congruences » : \(\bar m\) est inversible
+(donc \(f\) bijective) exactement quand \(d=1\).</p></div></details></article>

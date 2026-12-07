@@ -1,0 +1,164 @@
+<p class="objectif">Tester la primalité par Fermat puis Miller-Rabin, et estimer le nombre de premiers.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-euler">(ℤ/nℤ)*, indicatrice d'Euler, Fermat</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-residus">Résidus quadratiques, Legendre, Jacobi</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Générer une clé RSA ou un groupe pour Diffie-Hellman commence toujours par tirer un grand premier.</p></div>
+<p class="lead">Générer une clé RSA, choisir un groupe pour Diffie-Hellman, construire un corps
+fini : tout commence par trouver un grand nombre premier. Il faut donc savoir en tester un
+sans le factoriser.</p>
+
+<h3>Combien y a-t-il de premiers ?</h3>
+<div class="retenir"><p class="lab">Théorème d'Euclide</p>
+<p>Il existe une infinité de nombres premiers.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Supposons qu'il n'y en ait qu'un nombre fini : \(p_1,\dots,p_k\).</p>
+<p>Posons \(N=p_1p_2\cdots p_k+1\). Comme \(N\ge2\), il admet un diviseur premier \(p\)
+(cf. le nœud « Les quatre techniques de preuve »).</p>
+<p>Ce \(p\) est l'un des \(p_i\), donc \(p\) divise le produit \(p_1\cdots p_k\). Or \(p\) divise
+aussi \(N\). Par différence, \(p\) divise \(N-p_1\cdots p_k=1\), ce qui est impossible pour un
+nombre premier.</p>
+<p>L'hypothèse est donc fausse : il y a une infinité de premiers.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="retenir"><p class="lab">Théorème des nombres premiers (admis)</p>
+<p>En notant \(\pi(x)\) le nombre de premiers \(\le x\) :</p>
+\[\pi(x)\ \sim\ \frac{x}{\ln x}.\]
+<p>Conséquence pratique : parmi les entiers de \(k\) bits, environ un sur \(\ln(2^k)=k\ln2\approx
+0{,}69\,k\) est premier.</p>
+</div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Pour une clé RSA de 2048 bits, il faut deux premiers de 1024 bits. La densité dit qu'un
+entier impair de 1024 bits sur \(0{,}69\times1024/2\approx355\) est premier. En tirant au
+hasard, quelques centaines d'essais suffisent : c'est pour cela que la génération de clé prend
+une fraction de seconde et non des années.</p>
+</div>
+
+<h3>Le test de Fermat et ses menteurs</h3>
+<p>Fermat dit que si \(p\) est premier, \(a^{p-1}\equiv1\pmod p\). On teste la contraposée :
+si \(a^{n-1}\not\equiv1\pmod n\), alors \(n\) est composé — avec certitude.</p>
+
+<div class="retenir"><p class="lab">Limite du test de Fermat</p>
+<p>La réciproque est fausse. Un entier composé \(n\) tel que \(a^{n-1}\equiv1\pmod n\) pour tout
+\(a\) premier à \(n\) est appelé <strong>nombre de Carmichael</strong>. Le plus petit est
+\(561=3\times11\times17\), et il en existe une infinité.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Montrons que \(561\) est de Carmichael. Soit \(a\) premier à \(561\).</p>
+<p>Comme \(561=3\times11\times17\), le théorème chinois permet de travailler modulo chaque
+facteur. Par Fermat :</p>
+<ul>
+<li>\(a^{2}\equiv1\pmod3\), et \(2\mid560\) donc \(a^{560}\equiv1\pmod3\) ;</li>
+<li>\(a^{10}\equiv1\pmod{11}\), et \(10\mid560\) donc \(a^{560}\equiv1\pmod{11}\) ;</li>
+<li>\(a^{16}\equiv1\pmod{17}\), et \(16\mid560\) donc \(a^{560}\equiv1\pmod{17}\).</li>
+</ul>
+<p>Les trois congruences et le théorème chinois donnent \(a^{560}\equiv1\pmod{561}\), alors que
+\(561\) est composé.</p>
+<p>La clé est que \(p-1\) divise \(n-1\) pour chaque facteur premier \(p\) de \(n\) : c'est le
+critère de Korselt.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Miller-Rabin</h3>
+<p>Miller-Rabin corrige le défaut en exploitant une propriété supplémentaire : dans un corps,
+l'équation \(x^2=1\) n'a que deux solutions.</p>
+
+<div class="retenir"><p class="lab">Principe</p>
+<p>Écrivons \(n-1=2^{s}m\) avec \(m\) impair. Si \(n\) est premier, alors pour tout \(a\) :</p>
+\[a^{m}\equiv1 \pmod n \qquad\text{ou}\qquad \exists\, r\in\{0,\dots,s-1\},\ a^{2^{r}m}\equiv-1\pmod n.\]
+<p>Si aucune des deux conditions n'est remplie, \(n\) est composé et \(a\) est un
+<strong>témoin</strong> de sa compositéité.</p>
+<p><strong>Théorème (Rabin).</strong> Si \(n\) est composé, au moins \(3/4\) des \(a\) sont des
+témoins. En testant \(k\) bases au hasard, la probabilité d'erreur est \(\le 4^{-k}\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Démontrons la propriété directe (celle qu'on teste), en supposant \(n=p\) premier.</p>
+<p>Par Fermat, \(a^{p-1}=a^{2^{s}m}\equiv1\). Considérons la suite</p>
+\[a^{m},\ a^{2m},\ a^{4m},\ \dots,\ a^{2^{s}m}\equiv1,\]
+<p>où chaque terme est le carré du précédent.</p>
+<p>Dans le corps \(\Z/p\Z\), l'équation \(x^2=1\) s'écrit \((x-1)(x+1)=0\) ; un corps étant
+intègre, ses seules solutions sont \(x=\pm1\).</p>
+<p>Donc, en remontant la suite depuis son dernier terme qui vaut 1 : soit tous les termes valent
+1 — et en particulier \(a^m\equiv1\) — soit il existe un premier indice \(r\) à partir duquel
+les termes valent 1, et alors \(a^{2^{r}m}\) est une racine carrée de 1 différente de 1, donc
+vaut \(-1\).</p>
+<p>C'est exactement l'alternative annoncée.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est l'intégrité du corps qui fait tout le travail : dans \(\Z/n\Z\) avec \(n\) composé, 1 a
+en général plus de deux racines carrées, et c'est cette anomalie que le test détecte. Trouver
+une racine carrée non triviale de 1 modulo \(n\), c'est d'ailleurs factoriser \(n\) : si
+\(x^2\equiv1\) et \(x\neq\pm1\), alors \(\pgcd(x-1,n)\) est un facteur propre.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Miller-Rabin, et le menteur de Fermat</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>import random
+
+def miller_rabin(n, k=20):
+    if n &lt; 2: return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    s, m = 0, n - 1
+    while m % 2 == 0:
+        s, m = s + 1, m // 2
+    for _ in range(k):
+        a = random.randrange(2, n - 1)
+        x = pow(a, m, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False                 # a est un temoin : n est compose
+    return True                          # probablement premier
+
+print(miller_rabin(561), miller_rabin(104729))
+
+# Fermat se fait avoir par 561, Miller-Rabin non
+print(all(pow(a, 560, 561) == 1 for a in range(2, 561) if __import__(&#x27;math&#x27;).gcd(a, 561) == 1))</pre><pre class="sortie">False True
+True</pre></div>
+
+<p>La dernière ligne confirme que 561 trompe le test de Fermat pour <em>toutes</em> les bases
+premières à lui — et Miller-Rabin le démasque quand même.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification, et une vraie génération de premier</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>print(is_prime(561), is_prime(104729))
+print(factor(561))
+# Generation d&#x27;un premier de 1024 bits, comme pour une cle RSA
+p = random_prime(2^1024, lbound=2^1023)
+print(p.nbits(), is_prime(p))</pre><pre class="sortie">False True
+3 * 11 * 17
+1024 True</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Appliquer le test de Miller-Rabin à \(n=221\) avec la base \(a=174\), puis avec \(a=137\).
+Conclure.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>\(n-1=220=2^2\times55\), donc \(s=2\) et \(m=55\).</p>
+<p><u>Base \(a=174\).</u></p>
+<p>\(174^{55}\bmod221=47\). Ce n'est ni \(1\) ni \(220\).</p>
+<p>\(47^2=2209=9\times221+220\equiv220\equiv-1\). On tombe sur \(-1\) : le test
+<u>passe</u>, 174 n'est pas un témoin.</p>
+<p><u>Base \(a=137\).</u></p>
+<p>\(137^{55}\bmod221=188\), différent de \(1\) et de \(220\).</p>
+<p>\(188^2=35344=159\times221+205\equiv205\), différent de \(220\).</p>
+<p>La suite est épuisée (\(s-1=1\) carré) sans rencontrer \(-1\) : <u>137 est un témoin</u>,
+donc \(221\) est composé.</p>
+<p>En effet \(221=13\times17\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Cet exemple montre pourquoi on teste plusieurs bases : une seule base peut échouer
+à détecter un composé. Avec 20 bases, la probabilité d'erreur est inférieure à \(4^{-20}\approx
+10^{-12}\).</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Démontrer le critère de Korselt dans un sens : si \(n\) est sans facteur carré et si
+\((p-1)\mid(n-1)\) pour tout premier \(p\mid n\), alors \(n\) est de Carmichael.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Soit \(a\) premier à \(n\), et \(p\) un facteur premier de \(n\). Comme \(n\) est sans facteur
+carré, \(n=p_1\cdots p_k\) avec les \(p_i\) distincts.</p>
+<p>Fixons \(i\). Comme \(\pgcd(a,n)=1\), on a \(p_i\nmid a\), donc Fermat donne</p>
+\[a^{p_i-1}\equiv1\pmod{p_i}.\]
+<p>Par hypothèse \((p_i-1)\mid(n-1)\), écrivons \(n-1=(p_i-1)\ell_i\). Alors</p>
+\[a^{n-1}=\big(a^{p_i-1}\big)^{\ell_i}\equiv1^{\ell_i}=1\pmod{p_i}.\]
+<p>Ceci vaut pour tout \(i\). Les \(p_i\) étant deux à deux premiers entre eux, le théorème
+chinois donne</p>
+\[a^{n-1}\equiv1\pmod{p_1\cdots p_k}=\pmod n.\]
+<p>Donc \(n\) vérifie Fermat pour toute base première à lui : il est de Carmichael.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>La réciproque est vraie aussi, c'est le critère de Korselt complet. L'hypothèse
+« sans facteur carré » est indispensable : si \(p^2\mid n\), on peut construire un \(a\) pour
+lequel Fermat échoue.</p></div></details></article>

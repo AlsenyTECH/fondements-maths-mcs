@@ -1,0 +1,60 @@
+from moteur.registre import Etape as E, Partie
+
+PARTIES = [
+    Partie(1, 'Bienvenue', "", [
+        E('depart', 'Ce niveau en bref', None, "", statut="publie", acces='public'),
+    ], cle='introduction'),
+    Partie(2, 'Théorie algorithmique des nombres', "", [
+        E('tan-primalite', 'Tests et preuves de primalité', 55, "", statut="publie", acces='inscrit'),
+        E('tan-factorisation', 'Factorisation : Pollard p−1 et rho', 55, "", statut="publie", acces='inscrit'),
+        E('tan-crible', 'Le crible quadratique', 60, "", statut="publie", acces='inscrit'),
+        E('tan-logdiscret', 'Logarithme discret : pas de bébé, Pohlig-Hellman, rho', 60, "", statut="publie", acces='inscrit'),
+        E('tan-indices', "Le calcul d'indices", 55, "", statut="publie", acces='inscrit'),
+    ], cle='theorie-algorithmique-des-nombres'),
+    Partie(3, 'Codes correcteurs', "", [
+        E('codes-lineaires', 'Codes linéaires, distance, matrices G et H', 50, "", statut="publie", acces='inscrit'),
+        E('codes-syndrome', 'Décodage par syndrome', 45, "", statut="publie", acces='inscrit'),
+        E('codes-bornes', 'Bornes : Singleton, Hamming, Gilbert-Varshamov', 45, "", statut="publie", acces='inscrit'),
+        E('codes-cycliques', 'Codes cycliques et BCH', 55, "", statut="publie", acces='inscrit'),
+        E('codes-rs', 'Reed-Solomon et son décodage', 55, "", statut="publie", acces='inscrit'),
+        E('codes-goppa', 'Codes de Goppa et chiffrement de McEliece', 55, "", statut="publie", acces='inscrit'),
+    ], cle='codes-correcteurs'),
+    Partie(4, 'Géométrie algébrique et courbes', "", [
+        E('ga-varietes', 'Variétés affines et topologie de Zariski', 55, "", statut="publie", acces='inscrit'),
+        E('ga-noether', 'Extensions entières et normalisation de Noether', 60, "", statut="publie", acces='inscrit'),
+        E('ga-nullstellensatz', 'Le Nullstellensatz', 55, "", statut="publie", acces='inscrit'),
+        E('ga-projectif', 'Espace projectif et courbes planes', 50, "", statut="publie", acces='inscrit'),
+        E('ga-locaux', 'Anneaux locaux et valuations', 55, "", statut="publie", acces='inscrit'),
+        E('ga-diviseurs', 'Diviseurs et groupe de Picard', 55, "", statut="publie", acces='inscrit'),
+        E('ga-riemann-roch', 'Le théorème de Riemann-Roch', 60, "", statut="publie", acces='inscrit'),
+        E('ga-elliptiques', 'Courbes elliptiques : la loi de groupe', 60, "", statut="publie", acces='inscrit'),
+        E('ga-isogenies', 'Isogénies, Frobenius et points de torsion', 55, "", statut="publie", acces='inscrit'),
+        E('ga-hasse', 'Théorème de Hasse et comptage de points', 55, "", statut="publie", acces='inscrit'),
+        E('ga-couplages', 'Couplages, algorithme de Miller, attaque MOV', 60, "", statut="publie", acces='inscrit'),
+    ], cle='geometrie-algebrique-et-courbes'),
+    Partie(5, 'Réseaux euclidiens', "", [
+        E('res-base', 'Réseaux, bases et Gram-Schmidt', 50, "", statut="publie", acces='inscrit'),
+        E('res-minkowski', 'Le théorème de Minkowski', 50, "", statut="publie", acces='inscrit'),
+        E('res-lll', "SVP, CVP et l'algorithme LLL", 60, "", statut="publie", acces='inscrit'),
+        E('res-cryptanalyse', 'Cryptanalyse par réseaux', 55, "", statut="publie", acces='inscrit'),
+        E('res-lwe', 'LWE, Regev et Module-LWE', 60, "", statut="publie", acces='inscrit'),
+    ], cle='reseaux-euclidiens'),
+    Partie(6, 'Complexité et information', "", [
+        E('cplx-turing', 'Machines de Turing et décidabilité', 50, "", statut="publie", acces='inscrit'),
+        E('cplx-p-np', 'Les classes P et NP, réductions', 55, "", statut="publie", acces='inscrit'),
+        E('cplx-cook', 'Le théorème de Cook-Levin', 60, "", statut="publie", acces='inscrit'),
+        E('cplx-probabiliste', 'Classes probabilistes', 50, "", statut="publie", acces='inscrit'),
+        E('cplx-sens-unique', 'Fonctions à sens unique et pseudo-aléa', 55, "", statut="publie", acces='inscrit'),
+        E('cplx-entropie', 'Entropie et secret parfait de Shannon', 50, "", statut="publie", acces='inscrit'),
+        E('cplx-reductions', 'Preuves de sécurité par réduction', 55, "", statut="publie", acces='inscrit'),
+    ], cle='complexite-et-information'),
+    Partie(7, 'Statistique, sécurité et IA', "", [
+        E('ia-tests-alea', "Tests statistiques d'aléa", 50, "", statut="publie", acces='inscrit'),
+        E('ia-canaux', 'Attaques par canaux auxiliaires', 55, "", statut="publie", acces='inscrit'),
+        E('ia-distingueurs', 'La cryptanalyse comme test statistique', 55, "", statut="publie", acces='inscrit'),
+        E('ia-apprentissage', "L'apprentissage vu comme estimation", 55, "", statut="publie", acces='inscrit'),
+        E('ia-attaques', "Attaquer un modèle d'apprentissage", 50, "", statut="publie", acces='inscrit'),
+        E('ia-confidentialite', 'Confidentialité différentielle', 50, "", statut="publie", acces='inscrit'),
+        E('ia-homomorphe', 'Calculer sur des données chiffrées', 55, "", statut="publie", acces='inscrit'),
+    ], cle='statistique-securite-et-ia'),
+]

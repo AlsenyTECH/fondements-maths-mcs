@@ -1,0 +1,153 @@
+<p class="objectif">Calculer φ(n), appliquer les théorèmes de Fermat et d'Euler, faire une exponentiation rapide.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-chinois">Le théorème chinois des restes</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-premiers">Nombres premiers et tests de primalité</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>C'est le théorème qui fait fonctionner RSA : m^(ed) ≡ m (mod n).</p></div>
+<p class="lead">C'est le nœud qui contient la démonstration de RSA. Tout tient dans une
+observation : dans un groupe fini, élever à la puissance « ordre du groupe » ramène à l'élément
+neutre.</p>
+
+<h3>Le groupe des inversibles</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>\(\Znz\) est l'ensemble des éléments inversibles de \(\Z/n\Z\). C'est un <strong>groupe
+multiplicatif</strong>, de cardinal noté \(\varphi(n)\) (indicatrice d'Euler) :</p>
+\[\varphi(n)=\Card\{a\in\{1,\dots,n\}\ ;\ \pgcd(a,n)=1\}.\]
+</div>
+
+<div class="retenir"><p class="lab">Calcul de φ</p>
+<ul>
+<li>\(\varphi(p)=p-1\) si \(p\) est premier ;</li>
+<li>\(\varphi(p^k)=p^k-p^{k-1}=p^{k-1}(p-1)\) ;</li>
+<li>\(\varphi(mn)=\varphi(m)\varphi(n)\) si \(\pgcd(m,n)=1\) (multiplicativité) ;</li>
+<li>d'où, si \(n=\prod p_i^{\alpha_i}\) : \(\displaystyle\varphi(n)=n\prod_{p\mid n}\Big(1-\frac1p\Big).\)</li>
+</ul>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>\(\varphi(p^k)\).</strong> Les entiers de \(\{1,\dots,p^k\}\) non premiers à \(p^k\)
+sont exactement les multiples de \(p\), au nombre de \(p^{k-1}\). D'où
+\(\varphi(p^k)=p^k-p^{k-1}\).</p>
+<p><strong>Multiplicativité.</strong> Par le théorème chinois, l'application
+\(\Z/mn\Z\to\Z/m\Z\times\Z/n\Z\) est un isomorphisme d'anneaux. Un isomorphisme d'anneaux envoie
+les inversibles sur les inversibles, et un couple \((\bar a,\bar b)\) est inversible dans le
+produit si et seulement si chaque composante l'est. Donc</p>
+\[\Znz \simeq (\Z/m\Z)^{\times}\times(\Z/n\Z)^{\times},\]
+<p>et en prenant les cardinaux, \(\varphi(mn)=\varphi(m)\varphi(n)\).</p>
+<p><strong>Formule générale.</strong> On applique la multiplicativité à la décomposition en
+facteurs premiers, puis la formule pour \(\varphi(p^k)\) :</p>
+\[\varphi(n)=\prod_i p_i^{\alpha_i-1}(p_i-1)=\prod_i p_i^{\alpha_i}\Big(1-\frac1{p_i}\Big)
+=n\prod_{p\mid n}\Big(1-\frac1p\Big).\]
+<p class="cqfd">∎</p></div>
+
+<h3>Fermat et Euler</h3>
+<div class="retenir"><p class="lab">Théorème d'Euler</p>
+<p>Si \(\pgcd(a,n)=1\), alors</p>
+\[a^{\varphi(n)}\equiv1 \pmod n.\]
+<p><strong>Petit théorème de Fermat</strong> (cas \(n=p\) premier) : si \(p\nmid a\), alors
+\(a^{p-1}\equiv1\pmod p\), et pour tout \(a\), \(a^{p}\equiv a\pmod p\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Soit \(G=\Znz\), de cardinal \(\varphi(n)\), et \(a\in G\).</p>
+<p>Considérons l'application \(\mu_a:G\to G,\ x\mapsto ax\). Elle est bien définie (un produit
+d'inversibles est inversible) et <strong>bijective</strong>, d'inverse \(x\mapsto a^{-1}x\).</p>
+<p>Donc \(\mu_a\) permute les éléments de \(G\). En multipliant tous les éléments de \(G\) entre
+eux de deux façons :</p>
+\[\prod_{x\in G} x \;=\; \prod_{x\in G}(ax) \;=\; a^{\varphi(n)}\prod_{x\in G} x.\]
+<p>Le produit \(\prod_{x\in G}x\) est inversible (produit d'inversibles), on peut donc le
+simplifier des deux côtés :</p>
+\[1\equiv a^{\varphi(n)} \pmod n.\]
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Cette preuve est en réalité le théorème de Lagrange déguisé, appliqué au groupe \(\Znz\) :
+l'ordre d'un élément divise l'ordre du groupe. On la reverra dans ce cadre au nœud
+« Le théorème de Lagrange ». La version ci-dessus a l'avantage de ne rien supposer connu
+en théorie des groupes.</p>
+</div>
+
+<h3>Pourquoi RSA fonctionne</h3>
+<div class="retenir"><p class="lab">Théorème (correction de RSA)</p>
+<p>Soient \(p\neq q\) premiers, \(n=pq\), et \(e,d\) tels que \(ed\equiv1\pmod{\varphi(n)}\).
+Alors pour <strong>tout</strong> \(m\in\Z\) :</p>
+\[(m^{e})^{d}\equiv m \pmod n.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Écrivons \(ed=1+k\varphi(n)\) avec \(k\in\N\).</p>
+<p><strong>Cas \(\pgcd(m,n)=1\).</strong> Le théorème d'Euler donne directement</p>
+\[m^{ed}=m^{1+k\varphi(n)}=m\cdot\big(m^{\varphi(n)}\big)^{k}\equiv m\cdot 1^k=m\pmod n.\]
+<p><strong>Cas général.</strong> Il faut traiter les \(m\) divisibles par \(p\) ou \(q\) — un
+point que beaucoup d'exposés oublient. Par le théorème chinois, il suffit de montrer
+\(m^{ed}\equiv m\) modulo \(p\) et modulo \(q\) séparément.</p>
+<p>Modulo \(p\), deux sous-cas :</p>
+<ul>
+<li>si \(p\mid m\), alors \(m\equiv0\) et \(m^{ed}\equiv0\equiv m\pmod p\) ;</li>
+<li>si \(p\nmid m\), Fermat donne \(m^{p-1}\equiv1\pmod p\). Comme
+\((p-1)\mid\varphi(n)=(p-1)(q-1)\), on a \(\varphi(n)=(p-1)\ell\), donc</li>
+</ul>
+\[m^{ed}=m\cdot\big(m^{p-1}\big)^{k\ell}\equiv m\pmod p.\]
+<p>Le même argument vaut modulo \(q\). Les deux congruences et le théorème chinois donnent
+\(m^{ed}\equiv m\pmod{pq}\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">L'indicatrice d'Euler, et son théorème</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def phi(n):
+    &quot;Indicatrice d&#x27;Euler par la formule produit.&quot;
+    resultat, m, p = n, n, 2
+    while p * p &lt;= m:
+        if m % p == 0:
+            while m % p == 0:
+                m //= p
+            resultat -= resultat // p
+        p += 1
+    if m &gt; 1:
+        resultat -= resultat // m
+    return resultat
+
+for n in [12, 13, 100, 3120]:
+    print(n, phi(n))
+
+# Euler, verifie exhaustivement sur Z/12Z
+n = 12
+from math import gcd
+print([pow(a, phi(n), n) for a in range(1, n+1) if gcd(a, n) == 1])</pre><pre class="sortie">12 4
+13 12
+100 40
+3120 768
+[1, 1, 1, 1]</pre></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification, et un RSA de 1024 bits</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>print([euler_phi(n) for n in [12, 13, 100, 3120]])
+# RSA complet, sur de vrais premiers
+p, q = next_prime(2^512), next_prime(2^513)
+n, e = p*q, 65537
+d = inverse_mod(e, (p-1)*(q-1))
+m = 42
+print(power_mod(power_mod(m, e, n), d, n) == m)</pre><pre class="sortie">[4, 12, 40, 768]
+True</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Calculer \(\varphi(360)\), puis \(7^{1000}\bmod 360\) sans calculatrice.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Indicatrice.</u> \(360=2^3\times3^2\times5\), donc</p>
+\[\varphi(360)=360\Big(1-\tfrac12\Big)\Big(1-\tfrac13\Big)\Big(1-\tfrac15\Big)
+=360\times\tfrac12\times\tfrac23\times\tfrac45=\underline{96}.\]
+<p><u>Puissance.</u> \(\pgcd(7,360)=1\), donc Euler donne \(7^{96}\equiv1\pmod{360}\).</p>
+<p>\(1000=10\times96+40\), donc \(7^{1000}\equiv7^{40}\pmod{360}\).</p>
+<p>Calculons \(7^{40}\) par carrés successifs modulo 360 :</p>
+<p>\(7^2=49\), \(7^4=49^2=2401=6\times360+241\equiv241\),</p>
+<p>\(7^8\equiv241^2=58081=161\times360+121\equiv121\),</p>
+<p>\(7^{16}\equiv121^2=14641=40\times360+241\equiv241\),</p>
+<p>\(7^{32}\equiv241^2\equiv121\).</p>
+<p>\(40=32+8\), donc \(7^{40}\equiv121\times121=14641\equiv\underline{241}\pmod{360}\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>On observe un cycle : \(7^4\equiv7^{16}\equiv241\) et \(7^8\equiv7^{32}\equiv121\).
+L'ordre de 7 divise 96, et vaut ici 12 — toujours un diviseur de \(\varphi(n)\), conformément
+à Lagrange.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Dans un RSA avec \(n=3233\) et \(e=17\), on sait que \(3233=61\times53\). Calculer \(d\),
+puis déchiffrer \(c=2790\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Indicatrice.</u> \(\varphi(3233)=(61-1)(53-1)=60\times52=3120\).</p>
+<p><u>Clé privée.</u> \(d=17^{-1}\bmod 3120\). Euclide étendu :</p>
+<p>\(3120=183\times17+9\), \(17=1\times9+8\), \(9=1\times8+1\).</p>
+<p>Remontée : \(1=9-8=9-(17-9)=2\times9-17=2(3120-183\times17)-17=2\times3120-367\times17\).</p>
+<p>Donc \(-367\times17\equiv1\pmod{3120}\), soit \(d=-367+3120=\underline{2753}\).</p>
+<p><u>Déchiffrement.</u> \(m=2790^{2753}\bmod 3233\). En CRT, modulo 61 et 53 :</p>
+<p>\(2790\equiv 11\pmod{61}\) et \(d\bmod 60=53\), d'où \(m\equiv11^{53}\equiv 4\pmod{61}\).</p>
+<p>\(2790\equiv 30\pmod{53}\) et \(d\bmod 52=49\), d'où \(m\equiv30^{49}\equiv 13\pmod{53}\).</p>
+<p>Reconstruction : \(m\equiv4\pmod{61}\) et \(m\equiv13\pmod{53}\) donnent
+\(m=\underline{65}\).</p>
+<p>Vérification : \(65^{17}\bmod3233=2790\) ✓</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est l'exemple historique de l'article de Rivest, Shamir et Adleman. Le message 65
+est le code ASCII de la lettre « A ».</p></div></details></article>

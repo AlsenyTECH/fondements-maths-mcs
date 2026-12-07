@@ -1,0 +1,136 @@
+<p class="objectif">Calculer un PGCD à la main et savoir pourquoi l'algorithme termine.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#preuves">Les quatre techniques de preuve</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-bezout">Bézout et l'algorithme d'Euclide étendu</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-congruences">Congruences et l'anneau ℤ/nℤ</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-2.html#ann-euclidiens">Euclidien ⊂ principal ⊂ factoriel</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#cplx-turing">Machines de Turing et décidabilité</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Premier exemple d'algorithme dont on analyse le coût : c'est le point de départ du cours de complexité.</p></div>
+<p class="lead">L'algorithme d'Euclide est le plus vieil algorithme non trivial connu, et il est
+encore aujourd'hui exécuté des milliards de fois par jour : chaque poignée de main TLS en
+contient. C'est aussi le premier algorithme dont on démontre la terminaison et le coût.</p>
+
+<h3>Division euclidienne</h3>
+<div class="retenir"><p class="lab">Théorème (division euclidienne)</p>
+<p>Soient \(a\in\Z\) et \(b\in\Z^*\). Il existe un <strong>unique</strong> couple
+\((q,r)\in\Z^2\) tel que</p>
+\[a=bq+r \qquad\text{et}\qquad 0\le r\lt |b|.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Existence.</strong> Supposons \(b\gt 0\) (le cas \(b\lt 0\) s'en déduit en changeant le signe
+de \(q\)). Considérons l'ensemble</p>
+\[S=\{a-bk\ ;\ k\in\Z\}\cap\N.\]
+<p>\(S\) est non vide : en prenant \(k=-|a|\), on obtient \(a+b|a|\ge a+|a|\ge0\) car \(b\ge1\).</p>
+<p>\(S\) est une partie non vide de \(\N\), elle admet donc un plus petit élément \(r=a-bq\).</p>
+<p>Montrons \(r\lt b\). Si l'on avait \(r\ge b\), alors \(r-b=a-b(q+1)\ge0\) appartiendrait à \(S\)
+tout en étant strictement plus petit que \(r\) — contradiction avec la minimalité.</p>
+<p>Donc \(0\le r\lt b\) et \(a=bq+r\).</p>
+<p><strong>Unicité.</strong> Supposons \(a=bq+r=bq'+r'\) avec \(0\le r,r'\lt b\). Alors
+\(b(q-q')=r'-r\), donc \(b\mid r'-r\). Or \(|r'-r|\lt b\), et le seul multiple de \(b\) de valeur
+absolue strictement inférieure à \(b\) est \(0\). Donc \(r=r'\), puis \(q=q'\) car \(b\neq0\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>La démonstration repose entièrement sur le fait que <em>toute partie non vide de \(\N\) a un
+plus petit élément</em>. Cette propriété, équivalente à la récurrence, est l'outil qu'on
+réutilisera pour prouver la terminaison de presque tous les algorithmes du master.</p>
+</div>
+
+<h3>PGCD et algorithme d'Euclide</h3>
+<div class="retenir"><p class="lab">Définition et lemme clé</p>
+<p>Le \(\pgcd(a,b)\) est le plus grand entier divisant à la fois \(a\) et \(b\), avec la
+convention \(\pgcd(a,0)=|a|\).</p>
+<p><strong>Lemme.</strong> Si \(a=bq+r\), alors \(\pgcd(a,b)=\pgcd(b,r)\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Il suffit de montrer que les deux couples ont exactement les mêmes diviseurs communs.</p>
+<p>Soit \(d\) un diviseur commun de \(a\) et \(b\). Alors \(d\mid a-bq=r\), donc \(d\) divise
+\(b\) et \(r\).</p>
+<p>Réciproquement, soit \(d\) un diviseur commun de \(b\) et \(r\). Alors \(d\mid bq+r=a\), donc
+\(d\) divise \(a\) et \(b\).</p>
+<p>Les deux ensembles de diviseurs communs coïncident, donc leurs plus grands éléments aussi.</p>
+<p class="cqfd">∎</p></div>
+
+<p>L'algorithme d'Euclide applique ce lemme en boucle :</p>
+\[\pgcd(a,b)=\pgcd(b,a\bmod b)=\pgcd(a\bmod b,\ b\bmod(a\bmod b))=\dots\]
+
+<div class="retenir"><p class="lab">Théorème (terminaison et coût)</p>
+<p>L'algorithme d'Euclide termine, et le nombre de divisions effectuées pour \(\pgcd(a,b)\)
+avec \(a\gt b\gt 0\) est majoré par</p>
+\[5\log_{10} b + O(1),\qquad\text{soit } O(\log b)\ \text{divisions.}\]
+<p>Le pire cas est atteint par deux termes consécutifs de la suite de Fibonacci.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Terminaison.</strong> Les restes successifs \(r_0=b\gt r_1\gt r_2\gt \dots\ge0\) forment une
+suite d'entiers naturels strictement décroissante. Une telle suite est finie, l'algorithme
+s'arrête donc.</p>
+<p><strong>Coût.</strong> Montrons qu'en deux étapes le reste est au moins divisé par deux,
+c'est-à-dire \(r_{k+2}\lt \tfrac12 r_k\).</p>
+<p>Deux cas, en écrivant \(r_k=r_{k+1}q+r_{k+2}\) :</p>
+<ul>
+<li>si \(r_{k+1}\le\tfrac12 r_k\), alors \(r_{k+2}\lt r_{k+1}\le\tfrac12 r_k\) ;</li>
+<li>si \(r_{k+1}\gt \tfrac12 r_k\), alors le quotient vaut \(q=1\), donc
+\(r_{k+2}=r_k-r_{k+1}\lt r_k-\tfrac12 r_k=\tfrac12 r_k\).</li>
+</ul>
+<p>Dans les deux cas \(r_{k+2}\lt \tfrac12 r_k\). Après \(2m\) étapes le reste est donc
+\(\lt b/2^m\) ; il devient nul dès que \(2^m\gt b\), c'est-à-dire pour \(m\gt \log_2 b\).</p>
+<p>Le nombre d'étapes est donc \(O(\log b)\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>\(O(\log b)\) divisions, c'est-à-dire un coût <em>linéaire en la taille de l'entrée</em>
+puisque \(b\) s'écrit avec \(\log_2 b\) bits. C'est la définition même d'un algorithme efficace,
+et c'est le contraste avec la factorisation qui fonde toute la cryptographie à clé publique :
+calculer un PGCD est facile, factoriser ne l'est pas.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Euclide, et le nombre réel de divisions</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def euclide(a, b):
+    &quot;PGCD avec le compte des divisions.&quot;
+    a, b, etapes = abs(a), abs(b), 0
+    while b:
+        a, b = b, a % b
+        etapes += 1
+    return a, etapes
+
+print(euclide(1071, 462))
+print(euclide(240, 46))
+
+# Le pire cas : deux Fibonacci consecutifs
+fib = [1, 1]
+while len(fib) &lt; 20:
+    fib.append(fib[-1] + fib[-2])
+print(euclide(fib[19], fib[18]))</pre><pre class="sortie">(21, 3)
+(2, 5)
+(1, 18)</pre></div>
+
+<p>Sur deux Fibonacci consécutifs, chaque quotient vaut 1 : l'algorithme ne peut pas faire moins
+de progrès à chaque étape. C'est exactement le pire cas annoncé par le théorème.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>print(gcd(1071, 462))
+# Le pire cas, verifie : le nombre d&#x27;etapes croit lineairement en l&#x27;indice
+F = fibonacci
+for k in [10, 20, 30]:
+    a, b, n = F(k+1), F(k), 0
+    while b: a, b, n = b, a % b, n + 1
+    print(k, n)</pre><pre class="sortie">21
+10 9
+20 19
+30 29</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Calculer \(\pgcd(1386,322)\) en posant toutes les divisions euclidiennes.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>On applique le lemme en boucle :</p>
+<p>\(1386 = 4\times322 + 98\)</p>
+<p>\(322 = 3\times98 + 28\)</p>
+<p>\(98 = 3\times28 + 14\)</p>
+<p>\(28 = 2\times14 + 0\)</p>
+<p>Le dernier reste non nul est \(14\), donc <u>\(\pgcd(1386,322)=14\)</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Quatre divisions, conformément au \(O(\log b)\) : \(\log_2 322\approx 8{,}3\).</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soient \(a,b\in\N^*\). Démontrer que \(\pgcd(a,b)\times\ppcm(a,b)=ab\) dans le cas
+\(\pgcd(a,b)=1\), puis dans le cas général.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Cas \(\pgcd(a,b)=1\).</u> Soit \(m=\ppcm(a,b)\). Comme \(ab\) est un multiple commun,
+\(m\mid ab\). Réciproquement \(a\mid m\), écrivons \(m=ak\). Comme \(b\mid m=ak\) et
+\(\pgcd(a,b)=1\), le lemme de Gauss donne \(b\mid k\), donc \(ab\mid ak=m\).</p>
+<p>Les deux divisibilités donnent \(m=ab\), et l'égalité \(1\times m=ab\) est vérifiée.</p>
+<p><u>Cas général.</u> Posons \(d=\pgcd(a,b)\), \(a=da'\), \(b=db'\) avec \(\pgcd(a',b')=1\).</p>
+<p>Un multiple commun de \(a\) et \(b\) est un multiple de \(d\) fois un multiple commun de
+\(a'\) et \(b'\), donc \(\ppcm(a,b)=d\,\ppcm(a',b')=d\,a'b'\) par le cas précédent.</p>
+<p>Alors</p>
+\[\pgcd(a,b)\times\ppcm(a,b)=d\times d\,a'b'=(da')(db')=ab.\]
+</div><div class="prof"><p class="lab">Remarque</p><p>Le lemme de Gauss utilisé ici se démontre avec Bézout, qui fait l'objet du nœud
+suivant. On peut donc aussi lire cet exercice comme une motivation pour Bézout.</p></div></details></article>

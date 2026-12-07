@@ -1,0 +1,135 @@
+<p class="objectif">Démontrer Lagrange par les classes, et en tirer Fermat et Euler.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-base">Groupes, sous-groupes, ordre d'un élément</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#quotients">Relations d'équivalence et quotients</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-cycliques">Groupes cycliques et générateurs</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Donne immédiatement les ordres possibles d'un sous-groupe, donc les paramètres sûrs d'un protocole.</p></div>
+<p class="lead">Le théorème de Lagrange est l'énoncé le plus rentable de toute la théorie des
+groupes : une seule idée — découper le groupe en classes de même taille — et il en tombe Fermat,
+Euler, et la méthode standard de vérification d'un générateur.</p>
+
+<h3>Classes à gauche</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>Soit \(H\) un sous-groupe de \(G\). Pour \(x\in G\), la <strong>classe à gauche</strong> de
+\(x\) est</p>
+\[xH=\{xh\ ;\ h\in H\}.\]
+</div>
+
+<div class="retenir"><p class="lab">Lemme</p>
+<p>Les classes à gauche forment une partition de \(G\), et elles ont toutes le même cardinal
+\(|H|\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>C'est une partition.</strong> La relation \(x\mathcal R y \iff x^{-1}y\in H\) est une
+relation d'équivalence :</p>
+<ul>
+<li>réflexive : \(x^{-1}x=e\in H\) ;</li>
+<li>symétrique : si \(x^{-1}y\in H\), alors \((x^{-1}y)^{-1}=y^{-1}x\in H\) ;</li>
+<li>transitive : si \(x^{-1}y\in H\) et \(y^{-1}z\in H\), alors
+\((x^{-1}y)(y^{-1}z)=x^{-1}z\in H\).</li>
+</ul>
+<p>Sa classe d'équivalence est \(\{y\ ;\ x^{-1}y\in H\}=\{y\ ;\ y\in xH\}=xH\). Les classes
+d'une relation d'équivalence formant une partition (nœud « Relations d'équivalence et
+quotients »), c'est acquis.</p>
+<p><strong>Même cardinal.</strong> L'application \(H\to xH,\ h\mapsto xh\) est surjective par
+définition, et injective : si \(xh=xh'\), on multiplie à gauche par \(x^{-1}\) et il vient
+\(h=h'\). C'est donc une bijection, d'où \(|xH|=|H|\).</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Le théorème</h3>
+<div class="retenir"><p class="lab">Théorème de Lagrange</p>
+<p>Si \(G\) est un groupe fini et \(H\) un sous-groupe, alors</p>
+\[|H| \ \big|\ |G|,\qquad\text{plus précisément}\qquad |G|=[G:H]\cdot|H|,\]
+<p>où \([G:H]\) est le nombre de classes à gauche (l'<strong>indice</strong> de \(H\)).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Par le lemme, \(G\) est la réunion disjointe de ses classes à gauche, qui ont toutes le
+cardinal \(|H|\).</p>
+<p>S'il y a \(m=[G:H]\) classes distinctes, le cardinal de la réunion disjointe est la somme des
+cardinaux :</p>
+\[|G|=\sum_{i=1}^{m}|x_iH|=m\cdot|H|.\]
+<p>Donc \(|H|\) divise \(|G|\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="retenir"><p class="lab">Corollaires</p>
+<p>Soit \(G\) fini d'ordre \(N\) et \(x\in G\).</p>
+<ol>
+<li>\(\ord(x)\) divise \(N\) ;</li>
+<li>\(x^{N}=e\) ;</li>
+<li>si \(N\) est premier, \(G\) est cyclique et tout élément \(\neq e\) en est générateur.</li>
+</ol>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>(1)</strong> Le sous-groupe engendré \(\langle x\rangle=\{e,x,\dots,x^{d-1}\}\) où
+\(d=\ord(x)\) est de cardinal exactement \(d\) (ces éléments sont distincts par minimalité de
+\(d\)). Lagrange donne \(d\mid N\).</p>
+<p><strong>(2)</strong> Écrivons \(N=d\cdot k\). Alors \(x^{N}=(x^{d})^{k}=e\).</p>
+<p><strong>(3)</strong> Soit \(x\neq e\). Alors \(\ord(x)\gt 1\) et \(\ord(x)\mid N\) avec \(N\)
+premier, donc \(\ord(x)=N\). Le sous-groupe \(\langle x\rangle\) a donc \(N\) éléments, c'est
+\(G\) tout entier.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Le corollaire (2) appliqué à \(G=\Znz\), d'ordre \(\varphi(n)\), redonne le théorème d'Euler
+\(a^{\varphi(n)}\equiv1\). On avait démontré Euler directement au niveau de l'arithmétique ;
+on voit maintenant que ce n'est qu'un cas particulier de Lagrange. C'est le mouvement typique
+du master : un résultat d'arithmétique devient une ligne de théorie des groupes.</p>
+</div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Attention au piège : la réciproque de Lagrange est <strong>fausse</strong>. Un diviseur de
+\(|G|\) n'est pas toujours l'ordre d'un sous-groupe. Le contre-exemple standard est le groupe
+alterné \(A_4\), d'ordre 12, qui n'a aucun sous-groupe d'ordre 6.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Tous les sous-groupes engendrés ont un ordre divisant 12</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import gcd
+
+def sous_groupe_engendre(x, n):
+    H, y = {1}, x % n
+    while y != 1:
+        H.add(y)
+        y = y * x % n
+    return sorted(H)
+
+n = 13          # |(Z/13Z)*| = 12
+for x in [1, 3, 5, 12]:
+    H = sous_groupe_engendre(x, n)
+    print(x, len(H), 12 % len(H) == 0, H)</pre><pre class="sortie">1 1 True [1]
+3 3 True [1, 3, 9]
+5 4 True [1, 5, 8, 12]
+12 2 True [1, 12]</pre></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">A₄ n'a aucun sous-groupe d'ordre 6</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>G = SymmetricGroup(4)
+A4 = AlternatingGroup(4)
+print(A4.order(), [H.order() for H in A4.subgroups()])
+# 6 divise 12, mais n&#x27;apparait pas : la reciproque de Lagrange est fausse</pre><pre class="sortie">12 [1, 2, 2, 2, 3, 3, 3, 3, 4, 12]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(G\) un groupe d'ordre \(p\) premier. Montrer que \(G\) n'a que deux sous-groupes,
+et qu'il est isomorphe à \((\Z/p\Z,+)\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Sous-groupes.</u> Soit \(H\le G\). Par Lagrange \(|H|\mid p\), et \(p\) étant premier,
+\(|H|\in\{1,p\}\), c'est-à-dire \(H=\{e\}\) ou \(H=G\). Il n'y a donc que
+<u>deux sous-groupes</u>.</p>
+<p><u>Isomorphisme.</u> Soit \(x\neq e\). Par le corollaire (3), \(\ord(x)=p\) et
+\(G=\langle x\rangle=\{e,x,\dots,x^{p-1}\}\).</p>
+<p>L'application \(\psi:\Z/p\Z\to G,\ \bar k\mapsto x^{k}\) est bien définie (si \(k\equiv k'\),
+alors \(x^{k-k'}=e\) car \(p\mid k-k'\)), c'est un morphisme (\(x^{k+l}=x^kx^l\)), et elle est
+surjective. Les deux ensembles ayant \(p\) éléments, elle est bijective.</p>
+<p>Donc <u>\(G\simeq\Z/p\Z\)</u> : à isomorphisme près, il n'existe qu'un seul groupe d'ordre
+premier \(p\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est pour cela que les protocoles disent « soit \(G\) un groupe cyclique d'ordre
+premier \(q\) » sans préciser lequel : il n'y en a qu'un. Seule change la difficulté du
+logarithme discret selon la <em>représentation</em> choisie — et c'est tout l'enjeu du choix
+entre \(\Znz\) et une courbe elliptique.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(G\) un groupe fini d'ordre \(N\), et \(q\) un diviseur premier de \(N\). On veut
+vérifier qu'un élément \(g\) est d'ordre exactement \(N\). Proposer une méthode qui n'énumère
+pas les puissances de \(g\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Par Lagrange, \(\ord(g)\mid N\). Si \(\ord(g)\neq N\), alors \(\ord(g)\) est un diviseur
+strict de \(N\), donc il divise \(N/p\) pour au moins un facteur premier \(p\) de \(N\).</p>
+<p>En effet, si \(d\mid N\) et \(d\lt N\), alors \(N/d\gt 1\) admet un diviseur premier \(p\), et
+\(d\mid N/p\).</p>
+<p>D'où le test :</p>
+<div class="prof"><p>\(g\) est d'ordre \(N\) si et seulement si \(g^{N/p}\neq e\)
+pour tout facteur premier \(p\) de \(N\).</p></div>
+<p>Le coût est de \(k\) exponentiations, où \(k\) est le nombre de facteurs premiers distincts
+de \(N\) — c'est-à-dire \(O(\log N)\) au pire, contre \(N\) multiplications pour l'énumération.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ce test exige de connaître la factorisation de \(N\). C'est pour cela que les
+standards publient, avec le groupe, la factorisation de son ordre : sans elle, on ne peut pas
+vérifier qu'un générateur en est un.</p></div></details></article>

@@ -1,0 +1,130 @@
+<p class="objectif">Choisir entre preuve directe, contraposée, absurde et récurrence, et rédiger proprement.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#log-quantif">Logique, quantificateurs, négation</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-euclide">Divisibilité, PGCD, algorithme d'Euclide</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#cplx-turing">Machines de Turing et décidabilité</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>La preuve par réduction, centrale en cryptographie, est une contraposée déguisée : si quelqu'un casse le schéma, alors il résout le problème difficile.</p></div>
+<p class="lead">Il n'y a que quatre façons de démontrer, et savoir laquelle choisir fait gagner
+un temps considérable. Le choix se lit presque toujours dans la forme de l'énoncé.</p>
+
+<div class="retenir"><p class="lab">Les quatre techniques</p>
+<table><thead><tr><th>Technique</th><th>Forme de l'énoncé</th><th>Ce qu'on suppose</th></tr></thead>
+<tbody>
+<tr><td>Directe</td><td>\(A \Rightarrow B\)</td><td>\(A\), on déduit \(B\)</td></tr>
+<tr><td>Contraposée</td><td>\(A \Rightarrow B\)</td><td>\(\neg B\), on déduit \(\neg A\)</td></tr>
+<tr><td>Absurde</td><td>\(A\) quelconque</td><td>\(\neg A\), on déduit une contradiction</td></tr>
+<tr><td>Récurrence</td><td>\(\forall n\in\N,\ P(n)\)</td><td>\(P(n)\), on déduit \(P(n+1)\)</td></tr>
+</tbody></table>
+</div>
+
+<h3>Contraposée : quand l'hypothèse est inutilisable</h3>
+<p>On utilise la contraposée quand \(\neg B\) est plus maniable que \(A\). Exemple typique :</p>
+
+<div class="retenir"><p class="lab">Proposition</p>
+<p>Soit \(n\in\N\). Si \(n^2\) est pair, alors \(n\) est pair.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>La preuve directe demanderait de factoriser \(n^2=2k\), ce qui n'est pas commode. On démontre
+la contraposée : <em>si \(n\) est impair, alors \(n^2\) est impair.</em></p>
+<p>Supposons \(n\) impair : \(n=2k+1\) avec \(k\in\N\). Alors</p>
+\[n^2=(2k+1)^2=4k^2+4k+1=2(2k^2+2k)+1,\]
+<p>qui est bien de la forme \(2m+1\) : \(n^2\) est impair.</p>
+<p>La contraposée étant démontrée, l'énoncé initial l'est aussi.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Absurde : quand on nie pour obtenir prise</h3>
+<div class="retenir"><p class="lab">Proposition</p>
+<p>\(\sqrt{2}\) est irrationnel.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Supposons \(\sqrt2\in\Q\). On peut alors écrire \(\sqrt2=\dfrac{p}{q}\) avec \(p,q\in\Z\),
+\(q\neq0\), et la fraction <strong>irréductible</strong> (c'est l'hypothèse qui fournira la
+contradiction).</p>
+<p>En élevant au carré : \(2q^2=p^2\). Donc \(p^2\) est pair, donc \(p\) est pair par la
+proposition précédente. Écrivons \(p=2p'\).</p>
+<p>Alors \(2q^2=4p'^2\), soit \(q^2=2p'^2\). Donc \(q^2\) est pair, donc \(q\) est pair.</p>
+<p>Ainsi \(p\) et \(q\) sont tous deux pairs, ce qui contredit l'irréductibilité de \(p/q\).</p>
+<p>L'hypothèse \(\sqrt2\in\Q\) est donc fausse.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>En rédigeant une preuve par l'absurde, écris toujours la contradiction en clair à la fin :
+« ceci contredit… ». Un correcteur de master sanctionne une preuve qui se termine sans dire
+<em>quoi</em> a été contredit.</p>
+</div>
+
+<h3>Récurrence, et sa variante forte</h3>
+<div class="retenir"><p class="lab">Principe de récurrence</p>
+<p>Soit \(P(n)\) une propriété portant sur \(n\in\N\). Si</p>
+<ol>
+<li>\(P(n_0)\) est vraie (initialisation), et</li>
+<li>pour tout \(n\ge n_0\), \(P(n)\Rightarrow P(n+1)\) (hérédité),</li>
+</ol>
+<p>alors \(P(n)\) est vraie pour tout \(n\ge n_0\).</p>
+<p><strong>Récurrence forte</strong> : on peut remplacer l'hérédité par
+« \(P(n_0),\dots,P(n)\) tous vrais \(\Rightarrow P(n+1)\) ». C'est la version nécessaire dès
+qu'on raisonne sur des diviseurs.</p>
+</div>
+
+<div class="retenir"><p class="lab">Proposition</p>
+<p>Tout entier \(n\ge2\) admet un diviseur premier.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Récurrence forte sur \(n\ge2\).</p>
+<p><strong>Initialisation.</strong> \(n=2\) : 2 est premier et se divise lui-même.</p>
+<p><strong>Hérédité.</strong> Soit \(n\ge2\) ; supposons la propriété vraie pour tout entier
+\(k\) avec \(2\le k\le n\). Considérons \(n+1\).</p>
+<ul>
+<li>Si \(n+1\) est premier, il est son propre diviseur premier.</li>
+<li>Sinon, \(n+1\) admet un diviseur \(d\) avec \(2\le d\le n\). Par hypothèse de récurrence
+forte, \(d\) admet un diviseur premier \(p\). Comme \(p\mid d\) et \(d\mid n+1\), on a
+\(p\mid n+1\).</li>
+</ul>
+<p>Dans les deux cas \(n+1\) admet un diviseur premier.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ici la récurrence simple ne suffit pas : pour traiter \(n+1\) on a besoin de l'hypothèse sur
+\(d\), qui n'est pas \(n\). Dès qu'un raisonnement descend vers un diviseur ou coupe un problème
+en deux, c'est la récurrence forte qu'il faut.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">La preuve devient un algorithme</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def diviseur_premier(n):
+    &quot;Le plus petit diviseur premier de n &gt;= 2 — la preuve, rendue effective.&quot;
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            return d          # d est forcement premier : aucun diviseur &lt; d
+        d += 1
+    return n                  # n est premier
+
+for n in [2, 15, 91, 97, 1001]:
+    print(n, &quot;-&gt;&quot;, diviseur_premier(n))</pre><pre class="sortie">2 -&gt; 2
+15 -&gt; 3
+91 -&gt; 7
+97 -&gt; 97
+1001 -&gt; 7</pre></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>for n in [2, 15, 91, 97, 1001]:
+    print(n, &#x27;-&gt;&#x27;, factor(n))</pre><pre class="sortie">2 -&gt; 2
+15 -&gt; 3 * 5
+91 -&gt; 7 * 13
+97 -&gt; 97
+1001 -&gt; 7 * 11 * 13</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soient \(a,b\in\Z\). Démontrer que si \(ab\) est impair, alors \(a\) et \(b\) sont impairs.
+Quelle technique choisir ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Par <u>contraposée</u> : supposons que \(a\) ou \(b\) soit pair, et montrons que \(ab\) est pair.</p>
+<p>Quitte à échanger les rôles, supposons \(a\) pair : \(a=2k\). Alors \(ab=2(kb)\) est pair.</p>
+<p>La contraposée est démontrée, donc l'énoncé aussi.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>La preuve directe obligerait à écrire \(ab=2m+1\) et à en déduire la parité de
+\(a\) et \(b\) séparément : beaucoup plus pénible. La négation de « \(a\) et \(b\) impairs »
+est « \(a\) pair <em>ou</em> \(b\) pair ».</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Démontrer par récurrence que pour tout \(n\ge1\) :</p>
+\[\sum_{k=1}^{n} k^3=\left(\frac{n(n+1)}{2}\right)^{2}.\]
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Initialisation</u> (\(n=1\)) : à gauche \(1^3=1\) ; à droite \(\left(\tfrac{1\cdot2}{2}\right)^2=1\). Vrai.</p>
+<p><u>Hérédité</u>. Supposons la formule vraie au rang \(n\). Alors</p>
+\[\sum_{k=1}^{n+1}k^3=\left(\frac{n(n+1)}{2}\right)^{2}+(n+1)^3
+=\frac{n^2(n+1)^2+4(n+1)^3}{4}=\frac{(n+1)^2\big(n^2+4n+4\big)}{4}\]
+\[=\frac{(n+1)^2(n+2)^2}{4}=\left(\frac{(n+1)(n+2)}{2}\right)^{2}.\]
+<p>C'est la formule au rang \(n+1\). La propriété est donc vraie pour tout \(n\ge1\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Le point technique est la factorisation par \((n+1)^2\). Prendre l'habitude de
+factoriser avant de développer fait gagner beaucoup de temps.</p></div></details></article>

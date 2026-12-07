@@ -1,0 +1,122 @@
+<p class="objectif">Construire un groupe quotient et manipuler noyau et image.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-cycliques">Groupes cycliques et générateurs</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-isomorphismes">Les théorèmes d'isomorphisme</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-2.html#ann-base">Anneaux, morphismes, unités</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-3.html#ext-galois">Notions de théorie de Galois</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Le passage au quotient est la technique qui réduit un problème difficile en plusieurs problèmes faciles — c'est l'idée de Pohlig-Hellman.</p></div>
+<p class="lead">Le passage au quotient est la technique qui transforme un gros problème en
+plusieurs petits. En cryptanalyse, c'est l'idée exacte de Pohlig-Hellman : projeter le
+logarithme discret dans chaque sous-groupe d'ordre premier, puis recoller.</p>
+
+<h3>Morphismes</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>\(f:G\to G'\) est un <strong>morphisme de groupes</strong> si
+\(f(xy)=f(x)f(y)\) pour tous \(x,y\in G\).</p>
+<p>On pose \(\Ker f=\{x\in G\ ;\ f(x)=e'\}\) et \(\Img f=f(G)\).</p>
+</div>
+
+<div class="retenir"><p class="lab">Proposition</p>
+<ol>
+<li>\(f(e)=e'\) et \(f(x^{-1})=f(x)^{-1}\) ;</li>
+<li>\(\Ker f\) est un sous-groupe de \(G\), \(\Img f\) un sous-groupe de \(G'\) ;</li>
+<li>\(f\) est injective \(\iff \Ker f=\{e\}\).</li>
+</ol>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>(1)</strong> De \(f(e)=f(ee)=f(e)f(e)\), on multiplie par \(f(e)^{-1}\) :
+\(e'=f(e)\). Puis \(f(x)f(x^{-1})=f(xx^{-1})=f(e)=e'\), donc \(f(x^{-1})=f(x)^{-1}\).</p>
+<p><strong>(2)</strong> \(e\in\Ker f\) par (1). Si \(x,y\in\Ker f\), alors
+\(f(xy^{-1})=f(x)f(y)^{-1}=e'e'^{-1}=e'\), donc \(xy^{-1}\in\Ker f\) : c'est un sous-groupe
+(critère du nœud « Groupes, sous-groupes, ordre »). Même argument pour \(\Img f\).</p>
+<p><strong>(3)</strong> Si \(f\) est injective, \(f(x)=e'=f(e)\) force \(x=e\).</p>
+<p>Réciproquement, si \(\Ker f=\{e\}\) et \(f(x)=f(y)\), alors \(f(xy^{-1})=f(x)f(y)^{-1}=e'\),
+donc \(xy^{-1}\in\Ker f=\{e\}\), d'où \(x=y\).</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Sous-groupes distingués</h3>
+<p>Pour que \(G/H\) soit un groupe, il ne suffit pas que \(H\) soit un sous-groupe : il faut que
+la multiplication passe au quotient (cf. nœud « Relations d'équivalence et quotients »).</p>
+
+<div class="retenir"><p class="lab">Définition et théorème</p>
+<p>\(H\le G\) est <strong>distingué</strong> (noté \(H\trianglelefteq G\)) si</p>
+\[\forall x\in G,\ xHx^{-1}=H,\qquad\text{de façon équivalente}\qquad \forall x\in G,\ xH=Hx.\]
+<p><strong>Théorème.</strong> \(G/H\) est un groupe pour \(\overline{x}\cdot\overline{y}
+=\overline{xy}\) si et seulement si \(H\trianglelefteq G\).</p>
+<p>Dans un groupe <strong>abélien</strong>, tout sous-groupe est distingué.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Montrons que la loi est bien définie si et seulement si \(H\) est distingué.</p>
+<p><strong>(\(\Leftarrow\))</strong> Supposons \(H\trianglelefteq G\), et soient \(xH=x'H\),
+\(yH=y'H\). Il existe \(h_1,h_2\in H\) tels que \(x'=xh_1\) et \(y'=yh_2\). Alors</p>
+\[x'y'=xh_1yh_2=xy\,(y^{-1}h_1y)\,h_2.\]
+<p>Comme \(H\) est distingué, \(y^{-1}h_1y\in H\), donc \(x'y'\in xyH\), c'est-à-dire
+\(\overline{x'y'}=\overline{xy}\) : la loi ne dépend pas des représentants.</p>
+<p><strong>(\(\Rightarrow\))</strong> Supposons la loi bien définie. Soient \(x\in G\) et
+\(h\in H\). Comme \(\overline{h}=\overline{e}\), on a
+\(\overline{xhx^{-1}}=\overline{x}\,\overline{h}\,\overline{x^{-1}}
+=\overline{x}\,\overline{e}\,\overline{x^{-1}}=\overline{xx^{-1}}=\overline{e}\),
+donc \(xhx^{-1}\in H\).</p>
+<p>Ainsi \(xHx^{-1}\subset H\) pour tout \(x\) ; en appliquant à \(x^{-1}\) on obtient
+l'inclusion inverse, d'où l'égalité.</p>
+<p><strong>Cas abélien.</strong> \(xhx^{-1}=hxx^{-1}=h\in H\) immédiatement.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="retenir"><p class="lab">Proposition</p>
+<p>\(\Ker f\) est toujours distingué.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Soient \(x\in G\) et \(h\in\Ker f\). Alors</p>
+\[f(xhx^{-1})=f(x)f(h)f(x)^{-1}=f(x)\,e'\,f(x)^{-1}=e',\]
+<p>donc \(xhx^{-1}\in\Ker f\). Ceci valant pour tout \(x\), \(\Ker f\trianglelefteq G\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Tous les groupes du master étant abéliens (\(\Znz\), \(\Fq^{\times}\), \(E(\Fq)\)), la
+question « distingué ou non » ne se pose jamais en cryptographie à clé publique. Elle redevient
+centrale dès qu'on travaille avec des groupes de permutations — en cryptanalyse d'AES, ou dans
+l'étude du groupe de Galois d'un corps fini.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Morphisme, noyau, et la décomposition qu'exploite Pohlig-Hellman</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre># Projection canonique Z -&gt; Z/nZ : le morphisme le plus utilise du master
+n = 12
+pi = lambda x: x % n
+print(all(pi(x + y) == (pi(x) + pi(y)) % n for x in range(-20, 20) for y in range(-20, 20)))
+print(&quot;noyau :&quot;, [x for x in range(-24, 25) if pi(x) == 0])
+
+# Reduction d&#x27;un groupe cyclique dans un sous-groupe : l&#x27;idee de Pohlig-Hellman
+p, g = 31, 3                   # |(Z/31Z)*| = 30 = 2 * 3 * 5
+ordre_g = next(k for k in range(1, 31) if pow(g, k, p) == 1)
+print(&quot;ordre de g :&quot;, ordre_g)
+for q in (2, 3, 5):
+    proj = pow(g, ordre_g // q, p)
+    print(&quot;  sous-groupe d&#x27;ordre&quot;, q, &quot;:&quot;,
+          sorted({pow(proj, k, p) for k in range(q)}))</pre><pre class="sortie">True
+noyau : [-24, -12, 0, 12, 24]
+ordre de g : 30
+  sous-groupe d&#x27;ordre 2 : [1, 30]
+  sous-groupe d&#x27;ordre 3 : [1, 5, 25]
+  sous-groupe d&#x27;ordre 5 : [1, 2, 4, 8, 16]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(f:\Znz\to\Znz,\ x\mapsto x^{2}\). Montrer que c'est un morphisme, déterminer son noyau
+pour \(n=p\) premier impair, et en déduire le nombre de carrés dans \(\Fp^{\times}\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Morphisme.</u> \(f(xy)=(xy)^2=x^2y^2=f(x)f(y)\), en utilisant la commutativité.</p>
+<p><u>Noyau.</u> \(\Ker f=\{x\ ;\ x^2=1\}\). Dans le corps \(\Fp\), l'équation
+\((x-1)(x+1)=0\) a exactement deux solutions, \(x=\pm1\), distinctes car \(p\) est impair.</p>
+<p>Donc \(\Ker f=\{1,-1\}\), de cardinal 2.</p>
+<p><u>Nombre de carrés.</u> Les classes modulo \(\Ker f\) ont toutes 2 éléments (Lagrange), donc</p>
+\[|\Img f|=\frac{|\Fp^{\times}|}{|\Ker f|}=\frac{p-1}{2}.\]
+<p>Il y a donc <u>\(\frac{p-1}{2}\) carrés non nuls</u> modulo \(p\) : exactement la moitié.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est le comptage utilisé dans la preuve du critère d'Euler (nœud « Résidus
+quadratiques »). On le retrouve ici comme simple conséquence du premier théorème
+d'isomorphisme.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(G\) un groupe et \(H\le G\) d'indice 2. Montrer que \(H\) est distingué.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Indice 2 signifie qu'il y a exactement deux classes à gauche : \(H\) et son complémentaire
+\(G\setminus H\). De même pour les classes à droite.</p>
+<p>Soit \(x\in G\). Deux cas :</p>
+<ul>
+<li><u>\(x\in H\)</u> : alors \(xH=H=Hx\).</li>
+<li><u>\(x\notin H\)</u> : la classe \(xH\) est différente de \(H\) (sinon \(x\in H\)), donc
+\(xH=G\setminus H\). De même \(Hx\neq H\) donc \(Hx=G\setminus H\).</li>
+</ul>
+<p>Dans les deux cas \(xH=Hx\), donc <u>\(H\trianglelefteq G\)</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Exemple : le groupe alterné \(A_n\) est d'indice 2 dans \(S_n\), il est donc toujours
+distingué. Et le sous-groupe des carrés de \(\Fp^{\times}\) est d'indice 2, ce qui redonne la
+multiplicativité du symbole de Legendre.</p></div></details></article>
