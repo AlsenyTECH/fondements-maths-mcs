@@ -1,0 +1,17 @@
+# Parcours migré depuis la plateforme par « moteur importer » (lot 4) : le texte des étapes est dans
+# contenu/etapes/, tel qu'il était ; les clés ne doivent plus changer (cles.lock).
+[parcours]
+titre = "Fondements MCS — Niveau 4 : Les branches spécialisées"
+titre_long = "Fondements MCS — Niveau 4 : Les branches spécialisées"
+description = ""
+auteur = "MathNexus"
+slug = "mcs-fondements-niveau-4"
+matiere = "Mathématiques"
+cycle = "universite"
+theme = "Fondements"
+niveau = "M1"
+couverture_symbole = "∮"
+couverture_couleur = "#3d4fa8"
+
+[site]
+url = "https://alsenytech.github.io/fondements-maths-mcs/"

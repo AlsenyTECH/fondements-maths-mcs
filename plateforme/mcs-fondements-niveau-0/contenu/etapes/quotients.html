@@ -1,0 +1,152 @@
+<p class="objectif">Construire un ensemble quotient et vérifier qu'une opération y passe au quotient.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#ensembles">Ensembles, applications, cardinaux</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-congruences">Congruences et l'anneau ℤ/nℤ</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-lagrange">Le théorème de Lagrange</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-2.html#ann-ideaux">Idéaux et anneaux quotients</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>C'est la construction qui donne ℤ/nℤ, les corps finis 𝔽p[X]/(P) et les courbes elliptiques. Si le quotient est flou, tout le master le sera.</p></div>
+<p class="lead">C'est la construction la plus importante du niveau 0, et celle qui coûte le plus
+cher quand elle reste floue. \(\Z/n\Z\), les corps finis \(\Fp[X]/(P)\), les groupes quotients,
+les courbes elliptiques : tout le master est fait de quotients.</p>
+
+<h3>Relation d'équivalence</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>Une relation \(\mathcal R\) sur \(E\) est une <strong>relation d'équivalence</strong> si elle est :</p>
+<ul>
+<li><strong>réflexive</strong> : \(\forall x,\ x\,\mathcal R\,x\) ;</li>
+<li><strong>symétrique</strong> : \(\forall x,y,\ x\,\mathcal R\,y \Rightarrow y\,\mathcal R\,x\) ;</li>
+<li><strong>transitive</strong> : \(\forall x,y,z,\ (x\,\mathcal R\,y \text{ et } y\,\mathcal R\,z)
+\Rightarrow x\,\mathcal R\,z\).</li>
+</ul>
+<p>La <strong>classe</strong> de \(x\) est \(\bar x=\{y\in E\ ;\ x\,\mathcal R\,y\}\), et l'ensemble
+quotient est \(E/\mathcal R=\{\bar x\ ;\ x\in E\}\).</p>
+</div>
+
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Les classes d'équivalence forment une <strong>partition</strong> de \(E\) : elles sont non vides,
+deux à deux disjointes, et leur réunion est \(E\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Non vides.</strong> Par réflexivité, \(x\in\bar x\).</p>
+<p><strong>Réunion égale à \(E\).</strong> Tout \(x\in E\) appartient à \(\bar x\), donc à la réunion.</p>
+<p><strong>Disjointes ou confondues.</strong> Supposons \(\bar x\cap\bar y\neq\emptyset\) et
+soit \(z\) dans l'intersection : \(x\,\mathcal R\,z\) et \(y\,\mathcal R\,z\).</p>
+<p>Soit \(t\in\bar x\), c'est-à-dire \(x\,\mathcal R\,t\). Par symétrie \(z\,\mathcal R\,x\),
+puis par transitivité \(z\,\mathcal R\,t\). Comme \(y\,\mathcal R\,z\), la transitivité donne
+\(y\,\mathcal R\,t\), donc \(t\in\bar y\). Ainsi \(\bar x\subset\bar y\).</p>
+<p>Par symétrie des rôles, \(\bar y\subset\bar x\), donc \(\bar x=\bar y\).</p>
+<p>Deux classes sont donc soit disjointes, soit égales.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Retiens le mouvement : <em>partition \(\leftrightarrow\) relation d'équivalence</em>. Se donner
+une relation d'équivalence sur \(E\), c'est exactement se donner une façon de découper \(E\) en
+paquets. Passer au quotient, c'est décider de ne plus distinguer les éléments d'un même paquet.</p>
+</div>
+
+<h3>Passer une opération au quotient</h3>
+<p>C'est ici que tout se joue. Une opération sur \(E\) ne descend pas automatiquement sur
+\(E/\mathcal R\) : il faut vérifier qu'elle est <strong>compatible</strong>.</p>
+
+<div class="retenir"><p class="lab">Compatibilité</p>
+<p>Une loi \(*\) sur \(E\) est compatible avec \(\mathcal R\) si</p>
+\[x\,\mathcal R\,x' \ \text{ et }\ y\,\mathcal R\,y' \ \Longrightarrow\ (x*y)\,\mathcal R\,(x'*y').\]
+<p>On peut alors définir \(\bar x\,\bar*\,\bar y=\overline{x*y}\) : le résultat ne dépend pas
+des représentants choisis.</p>
+</div>
+
+<p>Appliquons-le à \(\Z\) avec la congruence modulo \(n\) : \(x\,\mathcal R\,y \iff n\mid (x-y)\).</p>
+
+<div class="retenir"><p class="lab">Proposition</p>
+<p>L'addition et la multiplication de \(\Z\) sont compatibles avec la congruence modulo \(n\).
+L'ensemble quotient \(\Z/n\Z\) hérite donc d'une structure d'anneau.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Supposons \(x\equiv x'\) et \(y\equiv y'\) modulo \(n\). Il existe donc \(k,\ell\in\Z\) tels que
+\(x-x'=kn\) et \(y-y'=\ell n\).</p>
+<p><strong>Addition.</strong></p>
+\[(x+y)-(x'+y')=(x-x')+(y-y')=(k+\ell)n,\]
+<p>donc \(x+y\equiv x'+y' \pmod n\).</p>
+<p><strong>Multiplication.</strong> On écrit \(x=x'+kn\) et \(y=y'+\ell n\), puis</p>
+\[xy=(x'+kn)(y'+\ell n)=x'y'+n\big(x'\ell+y'k+k\ell n\big),\]
+<p>donc \(xy-x'y'\) est multiple de \(n\), c'est-à-dire \(xy\equiv x'y'\pmod n\).</p>
+<p>Les deux lois passent au quotient.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Quand on te demandera de définir une opération sur un quotient — en théorie des groupes,
+des anneaux, ou sur une courbe elliptique — la première chose à écrire est toujours :
+« vérifions que c'est bien défini », c'est-à-dire que le résultat ne dépend pas du représentant.
+Oublier cette vérification est l'erreur de rédaction la plus pénalisée en master.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">La compatibilité, vérifiée sur des représentants différents</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>n = 7
+
+def classe(x):
+    return x % n
+
+# Le resultat ne depend pas du representant choisi
+x, x2 = 3, 3 + 2*n       # memes classes
+y, y2 = 5, 5 - 3*n
+
+print(classe(x + y), classe(x2 + y2))     # addition
+print(classe(x * y), classe(x2 * y2))     # multiplication
+
+# Les classes partitionnent bien Z (vu sur un intervalle)
+paquets = {}
+for z in range(-10, 11):
+    paquets.setdefault(z % n, []).append(z)
+for c in sorted(paquets):
+    print(c, paquets[c])</pre><pre class="sortie">1 1
+1 1
+0 [-7, 0, 7]
+1 [-6, 1, 8]
+2 [-5, 2, 9]
+3 [-4, 3, 10]
+4 [-10, -3, 4]
+5 [-9, -2, 5]
+6 [-8, -1, 6]</pre></div>
+
+<p>Les deux premières lignes sont la compatibilité : changer de représentant ne change pas le
+résultat. Les suivantes sont la partition : chaque entier tombe dans exactement un paquet, et
+les sept paquets recouvrent tout.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le même quotient, construit par SageMath</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>Z7 = Integers(7)
+print(Z7(3) + Z7(5), Z7(3 + 2*7) + Z7(5 - 3*7))
+print(Z7(3) * Z7(5), Z7(3 + 2*7) * Z7(5 - 3*7))
+print(Z7.list())</pre><pre class="sortie">1 1
+1 1
+[0, 1, 2, 3, 4, 5, 6]</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Sur \(\R\), on pose \(x\,\mathcal R\,y \iff x-y\in\Z\). Montrer que c'est une relation
+d'équivalence, décrire les classes, et dire si l'addition passe au quotient. Et la multiplication ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Équivalence.</u> Réflexive : \(x-x=0\in\Z\). Symétrique : si \(x-y\in\Z\) alors
+\(y-x=-(x-y)\in\Z\). Transitive : si \(x-y\in\Z\) et \(y-z\in\Z\), alors
+\(x-z=(x-y)+(y-z)\in\Z\).</p>
+<p><u>Classes.</u> \(\bar x=\{x+k\ ;\ k\in\Z\}\). Chaque classe a un unique représentant dans
+\([0,1[\), donc \(\R/\Z\) s'identifie au cercle.</p>
+<p><u>Addition.</u> Si \(x-x'\in\Z\) et \(y-y'\in\Z\), alors \((x+y)-(x'+y')\in\Z\) : compatible.</p>
+<p><u>Multiplication.</u> <strong>Non compatible.</strong> Contre-exemple :
+\(x=\tfrac12,\ x'=\tfrac32\) (même classe) et \(y=y'=\tfrac12\). Alors \(xy=\tfrac14\) et
+\(x'y'=\tfrac34\), or \(\tfrac34-\tfrac14=\tfrac12\notin\Z\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est exactement pour cela que \(\R/\Z\) est un <em>groupe</em> additif et non un anneau.
+La compatibilité n'est jamais automatique : elle se vérifie loi par loi.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Sur \(\Z\), on pose \(x\,\mathcal R\,y \iff x^2\equiv y^2 \pmod 5\). Est-ce une relation
+d'équivalence ? Combien y a-t-il de classes ? L'addition est-elle compatible ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Équivalence.</u> Oui : c'est l'image réciproque de l'égalité par \(x\mapsto x^2 \bmod 5\),
+donc les trois propriétés sont immédiates.</p>
+<p><u>Classes.</u> Les carrés modulo 5 valent \(0^2=0,\ 1^2=1,\ 2^2=4,\ 3^2=4,\ 4^2=1\).
+Les valeurs atteintes sont \(\{0,1,4\}\), donc il y a <u>3 classes</u> :</p>
+<ul>
+<li>\(x\equiv0\) : carré \(\equiv0\) ;</li>
+<li>\(x\equiv\pm1\) : carré \(\equiv1\) ;</li>
+<li>\(x\equiv\pm2\) : carré \(\equiv4\).</li>
+</ul>
+<p><u>Addition : non compatible.</u> Prenons \(x=1\) et \(x'=4\) : ils sont équivalents car
+\(1^2=1\) et \(4^2=16\equiv1\). Prenons \(y=y'=1\).</p>
+<p>Alors \(x+y=2\), de carré \(4\) ; tandis que \(x'+y'=5\), de carré \(25\equiv0\).</p>
+<p>Comme \(4\not\equiv0 \pmod 5\), on a \((x+y)\,\cancel{\mathcal R}\,(x'+y')\) : l'addition ne
+passe pas au quotient.</p>
+<p><u>Multiplication : compatible.</u> Si \(x^2\equiv x'^2\) et \(y^2\equiv y'^2\), alors
+\((xy)^2=x^2y^2\equiv x'^2y'^2=(x'y')^2\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Cette relation est celle des « résidus quadratiques », qu'on retrouvera au nœud
+<em>Résidus quadratiques, Legendre, Jacobi</em>. Elle est compatible avec la multiplication
+mais pas avec l'addition — d'où le fait que le symbole de Legendre soit multiplicatif.</p></div></details></article>

@@ -1,0 +1,107 @@
+<p class="objectif">Manipuler images, images réciproques, injections et surjections sans hésiter.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#log-quantif">Logique, quantificateurs, négation</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#quotients">Relations d'équivalence et quotients</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#denombrement">Dénombrement et probabilités discrètes</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-ev">Espaces vectoriels, bases, dimension</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#proba-espaces">Espaces probabilisés et tribus</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Un chiffrement est une application bijective à clé fixée ; une fonction de hachage est une surjection volontairement non inversible.</p></div>
+<p class="lead">Le vocabulaire des applications sert tous les jours en master : un chiffrement
+est une bijection à clé fixée, une fonction de hachage une surjection qu'on ne sait pas inverser,
+une projection canonique une surjection sur un quotient.</p>
+
+<h3>Image et image réciproque</h3>
+<div class="retenir"><p class="lab">Définitions</p>
+<p>Soit \(f:E\to F\), \(A\subset E\) et \(B\subset F\).</p>
+\[f(A)=\{f(x)\ ;\ x\in A\}\subset F \qquad
+f^{-1}(B)=\{x\in E\ ;\ f(x)\in B\}\subset E\]
+<p>La notation \(f^{-1}(B)\) a un sens <strong>même si \(f\) n'est pas bijective</strong> :
+c'est un ensemble, pas l'image par une application réciproque.</p>
+</div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est le piège classique. \(f^{-1}(\{y\})\) peut être vide, ou contenir mille éléments.
+Écrire \(f^{-1}(y)\) sans accolades quand \(f\) n'est pas bijective est une faute de rédaction.</p>
+</div>
+
+<h3>Injection, surjection, bijection</h3>
+<div class="retenir"><p class="lab">Les trois propriétés</p>
+<p>\(f:E\to F\) est :</p>
+<ul>
+<li><strong>injective</strong> si \(\forall x,x'\in E,\ f(x)=f(x')\Rightarrow x=x'\) ;</li>
+<li><strong>surjective</strong> si \(\forall y\in F,\ \exists x\in E,\ f(x)=y\) ;</li>
+<li><strong>bijective</strong> si elle est injective et surjective — il existe alors une unique
+\(f^{-1}:F\to E\) telle que \(f\circ f^{-1}=\mathrm{id}_F\) et \(f^{-1}\circ f=\mathrm{id}_E\).</li>
+</ul>
+</div>
+
+<div class="retenir"><p class="lab">Proposition (cas fini)</p>
+<p>Si \(E\) et \(F\) sont finis de <strong>même cardinal</strong>, alors pour \(f:E\to F\) :</p>
+\[f \text{ injective} \iff f \text{ surjective} \iff f \text{ bijective}.\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Posons \(n=\Card E=\Card F\).</p>
+<p><strong>Injective \(\Rightarrow\) surjective.</strong> Si \(f\) est injective, les \(n\) images
+\(f(x)\), \(x\in E\), sont deux à deux distinctes, donc \(\Card f(E)=n=\Card F\). Un sous-ensemble
+de \(F\) de cardinal \(\Card F\) est \(F\) tout entier, donc \(f(E)=F\) : \(f\) est surjective.</p>
+<p><strong>Surjective \(\Rightarrow\) injective.</strong> Si \(f\) est surjective, \(f(E)=F\) donc
+\(\Card f(E)=n\). Or \(f(E)\) est l'image de \(n\) éléments ; si deux d'entre eux avaient la même
+image, on aurait \(\Card f(E)\le n-1\). Donc les images sont distinctes : \(f\) est injective.</p>
+<p>Les deux implications réciproques donnent l'équivalence, et la conjonction donne la bijectivité.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Cette proposition est utilisée en permanence en cryptographie : pour montrer qu'un chiffrement
+par bloc est bijectif sur \(\{0,1\}^{128}\), il suffit de montrer qu'il est injectif. C'est ce qui
+permet de définir le déchiffrement sans le construire.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Une application affine modulo 8 est-elle bijective ?</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def est_injective(f, E):
+    images = [f(x) for x in E]
+    return len(set(images)) == len(images)
+
+def est_surjective(f, E, F):
+    return set(f(x) for x in E) == set(F)
+
+E = range(8)
+chiffre = lambda x: (3 * x + 5) % 8      # bijectif : pgcd(3, 8) = 1
+casse   = lambda x: (2 * x + 5) % 8      # pas bijectif : pgcd(2, 8) = 2
+
+for nom, f in [(&quot;3x+5&quot;, chiffre), (&quot;2x+5&quot;, casse)]:
+    print(nom, &quot;inj:&quot;, est_injective(f, E), &quot; surj:&quot;, est_surjective(f, E, E))</pre><pre class="sortie">3x+5 inj: True  surj: True
+2x+5 inj: False  surj: False</pre></div>
+
+<p>On retrouve ici un fait qu'on démontrera au niveau 1 : \(x\mapsto ax+b\) est bijective
+sur \(\Z/n\Z\) si et seulement si \(a\) est inversible modulo \(n\), c'est-à-dire
+\(\pgcd(a,n)=1\). C'est le cœur du chiffrement affine.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">La bijectivité suit exactement pgcd(a, n) = 1</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>n = 8
+for a in range(n):
+    f = lambda x: (a*x + 5) % n
+    images = [f(x) for x in range(n)]
+    print(a, gcd(a, n), len(set(images)) == n)</pre><pre class="sortie">0 8 False
+1 1 True
+2 2 False
+3 1 True
+4 4 False
+5 1 True
+6 2 False
+7 1 True</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(f:E\to F\) et \(A,A'\subset E\). Démontrer que \(f(A\cap A')\subset f(A)\cap f(A')\),
+puis donner un contre-exemple à l'égalité.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Inclusion.</u> Soit \(y\in f(A\cap A')\). Il existe \(x\in A\cap A'\) avec \(y=f(x)\).
+Comme \(x\in A\), \(y\in f(A)\) ; comme \(x\in A'\), \(y\in f(A')\). Donc \(y\in f(A)\cap f(A')\).</p>
+<p><u>Contre-exemple.</u> Prenons \(f:\R\to\R,\ x\mapsto x^2\), \(A=\{1\}\), \(A'=\{-1\}\).</p>
+<p>\(A\cap A'=\emptyset\) donc \(f(A\cap A')=\emptyset\), tandis que
+\(f(A)\cap f(A')=\{1\}\cap\{1\}=\{1\}\neq\emptyset\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>L'égalité vaut dès que \(f\) est injective. En revanche, pour l'image <em>réciproque</em>,
+l'égalité \(f^{-1}(B\cap B')=f^{-1}(B)\cap f^{-1}(B')\) est toujours vraie : l'image réciproque
+se comporte bien, l'image directe non.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(E\) un ensemble fini à \(n\) éléments. Combien y a-t-il d'applications de \(E\) dans
+\(E\) ? Combien de bijections ? Quelle proportion cela fait-il pour \(n=8\) ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Applications</u> : chaque élément a \(n\) images possibles, indépendamment, d'où \(n^n\).</p>
+<p><u>Bijections</u> : ce sont les permutations de \(E\), il y en a \(n!\).</p>
+<p>Pour \(n=8\) : \(8^8=16\,777\,216\) applications et \(8!=40\,320\) bijections, soit une
+proportion de \(\dfrac{40320}{16777216}\approx 0{,}24\,\%\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Une application tirée au hasard n'a donc presque aucune chance d'être bijective.
+C'est pourquoi un chiffrement par bloc n'est jamais une fonction quelconque : il est construit
+par composition de briques elles-mêmes bijectives.</p></div></details></article>

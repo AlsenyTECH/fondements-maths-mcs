@@ -1,0 +1,96 @@
+<p class="objectif">Écrire et nier correctement un énoncé quantifié, et reconnaître ce qu'il faut prouver.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><span class="rien">aucun — on peut commencer ici</span></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#preuves">Les quatre techniques de preuve</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#ensembles">Ensembles, applications, cardinaux</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Tout énoncé de sécurité est un énoncé quantifié : « pour tout adversaire, il existe un simulateur tel que… ». Le nier correctement, c'est savoir ce qu'est une attaque.</p></div>
+<p class="lead">Un énoncé mathématique n'est pas une phrase française : c'est une formule dont
+l'ordre des quantificateurs change complètement le sens. En master, l'essentiel des erreurs de
+raisonnement vient de là, et en cryptographie une définition de sécurité mal quantifiée est
+une définition fausse.</p>
+
+<h3>Les deux quantificateurs</h3>
+<p>On écrit \(\forall x \in E,\ P(x)\) pour « pour tout \(x\) de \(E\), la propriété \(P(x)\)
+est vraie », et \(\exists x \in E,\ P(x)\) pour « il existe au moins un \(x\) de \(E\) tel que
+\(P(x)\) soit vraie ».</p>
+
+<div class="retenir"><p class="lab">L'ordre des quantificateurs</p>
+<p>Les deux énoncés suivants ne disent pas la même chose :</p>
+\[\forall x\,\exists y,\ P(x,y) \qquad\text{et}\qquad \exists y\,\forall x,\ P(x,y)\]
+<p>Dans le premier, \(y\) peut dépendre de \(x\). Dans le second, un même \(y\) doit convenir
+pour tous les \(x\). Le second implique le premier, jamais l'inverse.</p>
+</div>
+
+<p>Un exemple qui fixe les idées. Sur \(\Z\), prenons \(P(x,y) : x + y = 0\).</p>
+<ul>
+<li>\(\forall x\,\exists y,\ x+y=0\) est <strong>vrai</strong> : il suffit de prendre \(y=-x\).</li>
+<li>\(\exists y\,\forall x,\ x+y=0\) est <strong>faux</strong> : aucun entier \(y\) ne convient
+pour tous les \(x\) à la fois.</li>
+</ul>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Quand tu lis un énoncé quantifié, demande-toi toujours : <em>de quoi le second objet
+a-t-il le droit de dépendre ?</em> C'est tout ce que l'ordre encode.</p>
+</div>
+
+<h3>Nier un énoncé</h3>
+<div class="retenir"><p class="lab">Règles de négation</p>
+\[\neg(\forall x,\ P(x)) \iff \exists x,\ \neg P(x)\]
+\[\neg(\exists x,\ P(x)) \iff \forall x,\ \neg P(x)\]
+\[\neg(A \Rightarrow B) \iff A \text{ et } \neg B\]
+<p>On nie en échangeant les quantificateurs un à un, de gauche à droite, puis en niant
+la propriété finale.</p>
+</div>
+
+<p>Appliquons-le à la continuité en un point \(a\) :</p>
+\[\forall \varepsilon\gt 0,\ \exists \delta\gt 0,\ \forall x,\ |x-a|\lt \delta \Rightarrow |f(x)-f(a)|\lt \varepsilon.\]
+<p>Sa négation est :</p>
+\[\exists \varepsilon\gt 0,\ \forall \delta\gt 0,\ \exists x,\ |x-a|\lt \delta \ \text{ et }\ |f(x)-f(a)|\ge\varepsilon.\]
+<p>Remarquez que l'implication s'est transformée en « et ». C'est l'erreur la plus fréquente :
+on ne nie pas une implication par une implication.</p>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>En cryptographie, la définition de sécurité sémantique a exactement cette forme :
+<em>pour tout adversaire efficace, pour tout couple de messages, l'avantage est négligeable.</em>
+Une attaque, c'est la négation : <em>il existe un adversaire, il existe deux messages, tels que
+l'avantage n'est pas négligeable.</em> Savoir nier, c'est savoir ce qu'il faut exhiber
+pour casser un schéma.</p>
+</div>
+
+<h3>Vérifier mécaniquement</h3>
+<p>Sur un ensemble fini, un énoncé quantifié se teste par force brute. C'est le meilleur moyen
+de se convaincre qu'un ordre de quantificateurs compte vraiment.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Les deux ordres, testés</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>E = range(-5, 6)
+
+# forall x, exists y : x + y == 0
+print(all(any(x + y == 0 for y in E) for x in E))
+
+# exists y, forall x : x + y == 0
+print(any(all(x + y == 0 for x in E) for y in E))</pre><pre class="sortie">True
+False</pre></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Contre-vérification SageMath</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre># Vérification du contre-exemple sur un ensemble fini quelconque
+E = Set([-2, -1, 0, 1, 2])
+print(all(any(x + y == 0 for y in E) for x in E))   # True
+print(any(all(x + y == 0 for x in E) for y in E))   # False</pre><pre class="sortie">True
+False</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Nier l'énoncé suivant, qui définit une suite \((u_n)\) bornée :</p>
+\[\exists M\gt 0,\ \forall n\in\N,\ |u_n|\le M.\]
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>On échange le \(\exists\) en \(\forall\), le \(\forall\) en \(\exists\), puis on nie la
+propriété finale :</p>
+\[\forall M\gt 0,\ \exists n\in\N,\ |u_n|\gt M.\]
+<p>En mots : <u>aussi grand qu'on choisisse \(M\), un terme de la suite finit par le dépasser.</u></p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Noter que \(\neg(|u_n|\le M)\) est \(|u_n|\gt M\), et non \(|u_n|\ge M\).</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(f:\Z\to\Z\). Traduire en français, puis nier :</p>
+\[\forall y\in\Z,\ \exists x\in\Z,\ f(x)=y.\]
+<p>Quelle propriété de \(f\) cet énoncé décrit-il ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>En français : <u>tout entier \(y\) est atteint par \(f\)</u>. C'est la <strong>surjectivité</strong>
+de \(f\).</p>
+<p>Négation :</p>
+\[\exists y\in\Z,\ \forall x\in\Z,\ f(x)\neq y.\]
+<p>C'est-à-dire : <u>il existe un entier que \(f\) n'atteint jamais</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Pour prouver la négation, il suffit d'exhiber <em>un</em> tel \(y\). Pour prouver
+l'énoncé, il faut traiter <em>tous</em> les \(y\).</p></div></details></article>

@@ -1,0 +1,120 @@
+<p class="objectif">Travailler dans un espace vectoriel sur un corps fini et manipuler bases et dimension.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#ensembles">Ensembles, applications, cardinaux</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-matrices">Matrices, rang, pivot de Gauss</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-2.html#mod-base">Modules, sous-modules, morphismes</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#ga-riemann-roch">Le théorème de Riemann-Roch</a></dd><dt>En licence</dt><dd><span class="badge l3">Vu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Un code correcteur linéaire est exactement un sous-espace vectoriel de 𝔽qⁿ.</p></div>
+<p class="lead">L'algèbre linéaire de licence se fait sur \(\R\) ou \(\C\). En master, le corps
+de base est \(\Fq\) — et presque tout survit, à une exception près qui change tout : on peut
+compter les vecteurs.</p>
+
+<h3>Ce qui ne change pas</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>Un \(K\)-espace vectoriel est un groupe abélien \((E,+)\) muni d'une loi externe
+\(K\times E\to E\) vérifiant, pour \(\lambda,\mu\in K\) et \(u,v\in E\) :</p>
+\[\lambda(u+v)=\lambda u+\lambda v,\quad (\lambda+\mu)u=\lambda u+\mu u,\quad
+\lambda(\mu u)=(\lambda\mu)u,\quad 1\cdot u=u.\]
+<p>Toute la théorie — familles libres, génératrices, bases, dimension, théorème du rang — est
+valable sur un corps <strong>quelconque</strong>, y compris fini.</p>
+</div>
+
+<h3>Ce qui change : on peut compter</h3>
+<div class="retenir"><p class="lab">Théorème (cardinal)</p>
+<p>Si \(E\) est un \(\Fq\)-espace vectoriel de dimension \(n\), alors</p>
+\[\Card E=q^{n}.\]
+<p>Le nombre de bases de \(E\) est</p>
+\[(q^{n}-1)(q^{n}-q)(q^{n}-q^{2})\cdots(q^{n}-q^{n-1}).\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Cardinal.</strong> Soit \((e_1,\dots,e_n)\) une base. Tout vecteur s'écrit de façon
+<em>unique</em> \(\sum\lambda_ie_i\) avec \(\lambda_i\in\Fq\). Il y a \(q\) choix indépendants
+pour chaque coordonnée, soit \(q^{n}\) vecteurs.</p>
+<p><strong>Bases.</strong> On construit une base vecteur par vecteur.</p>
+<ul>
+<li>\(v_1\) doit être non nul : \(q^{n}-1\) choix ;</li>
+<li>\(v_2\) ne doit pas être dans \(\Vect(v_1)\), qui a \(q\) éléments : \(q^{n}-q\) choix ;</li>
+<li>plus généralement \(v_{k+1}\notin\Vect(v_1,\dots,v_k)\), sous-espace de dimension \(k\)
+donc de cardinal \(q^{k}\) : \(q^{n}-q^{k}\) choix.</li>
+</ul>
+<p>Le produit de ces choix donne la formule.</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ce comptage est le cœur de la théorie des codes : un code linéaire \([n,k]\) sur \(\Fq\) est
+un sous-espace de dimension \(k\) de \(\Fq^{n}\), il contient donc exactement \(q^{k}\) mots.
+Le <em>rendement</em> \(k/n\) mesure l'information transmise par symbole.</p>
+</div>
+
+<h3>Une subtilité propre à la caractéristique p</h3>
+<div class="retenir"><p class="lab">Attention</p>
+<p>Dans \(\F_2\), on a \(u+u=2u=0\) pour tout vecteur. Plus généralement, dans un espace sur
+\(\Fp\), \(\underbrace{u+\dots+u}_{p}=0\).</p>
+<p>Conséquences : il n'y a pas de notion d'« orientation », la forme bilinéaire
+\(\langle u,u\rangle\) peut être nulle pour \(u\neq0\) (vecteurs <em>isotropes</em>), et
+un sous-espace peut être égal à son orthogonal.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Un espace vectoriel sur 𝔽₂, qui est un code correcteur</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre># Un code lineaire [7,4] sur F2 : le code de Hamming
+G = [[1,0,0,0,0,1,1],
+     [0,1,0,0,1,0,1],
+     [0,0,1,0,1,1,0],
+     [0,0,0,1,1,1,1]]
+
+def combinaison(coeffs, G):
+    n = len(G[0])
+    return tuple(sum(c*g[j] for c, g in zip(coeffs, G)) % 2 for j in range(n))
+
+from itertools import product
+code = sorted({combinaison(c, G) for c in product([0,1], repeat=4)})
+print(len(code), &quot;mots =&quot;, 2**4)
+print(code[1], code[-1])
+
+# distance minimale = plus petit poids d&#x27;un mot non nul (code lineaire)
+poids = lambda m: sum(m)
+print(&quot;distance minimale :&quot;, min(poids(m) for m in code if any(m)))</pre><pre class="sortie">16 mots = 16
+(0, 0, 0, 1, 1, 1, 1) (1, 1, 1, 1, 1, 1, 1)
+distance minimale : 3</pre></div>
+
+<p>\(2^4=16\) mots dans \(\F_2^{7}\) : le code occupe une fraction \(16/128=1/8\) de l'espace.
+Sa distance minimale 3 lui permet de corriger une erreur — on le démontrera au niveau 4.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification, et le comptage des bases</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>V = VectorSpace(GF(2), 7)
+print(V.cardinality())
+C = codes.HammingCode(GF(2), 3)
+print(C.dimension(), C.length(), C.minimum_distance(), C.cardinality())
+# Nombre de bases de F_2^3
+q, n = 2, 3
+print(prod(q^n - q^k for k in range(n)))</pre><pre class="sortie">128
+4 7 3 16
+168</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Combien y a-t-il de sous-espaces de dimension 1 dans \(\F_q^{n}\) ? Et de dimension \(n-1\) ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Dimension 1.</u> Une droite est engendrée par un vecteur non nul, et deux vecteurs
+non nuls \(u,v\) engendrent la même droite si et seulement si \(v=\lambda u\) avec
+\(\lambda\in\Fq^{\times}\).</p>
+<p>Il y a \(q^{n}-1\) vecteurs non nuls, regroupés par paquets de \(q-1\) :</p>
+\[\#\{\text{droites}\}=\frac{q^{n}-1}{q-1}=1+q+q^2+\dots+q^{n-1}.\]
+<p><u>Dimension \(n-1\).</u> Un hyperplan est le noyau d'une forme linéaire non nulle, et deux
+formes proportionnelles ont même noyau. L'espace dual \((\Fq^{n})^{*}\) étant aussi de dimension
+\(n\), le même comptage donne</p>
+\[\#\{\text{hyperplans}\}=\frac{q^{n}-1}{q-1}.\]
+<p>Il y a donc <u>autant de droites que d'hyperplans</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ce nombre \(\frac{q^n-1}{q-1}\) est le cardinal de l'espace projectif
+\(\P^{n-1}(\Fq)\). La dualité droites/hyperplans est le phénomène qui, au niveau 4, donnera
+le code dual et la matrice de contrôle de parité.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Dans \(\F_2^{n}\), on munit l'espace du produit scalaire usuel
+\(\langle u,v\rangle=\sum u_iv_i\). Donner un exemple de vecteur isotrope non nul, puis un
+sous-espace \(C\) de \(\F_2^{4}\) tel que \(C=C^{\perp}\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Vecteur isotrope.</u> Prenons \(u=(1,1,0,0)\). Alors</p>
+\[\langle u,u\rangle=1+1+0+0=2\equiv0\pmod2.\]
+<p>\(u\) est orthogonal à lui-même bien qu'il soit non nul — impossible sur \(\R\).</p>
+<p><u>Sous-espace auto-dual.</u> Posons \(C=\Vect\big((1,1,0,0),(0,0,1,1)\big)\), donc</p>
+\[C=\{(0,0,0,0),(1,1,0,0),(0,0,1,1),(1,1,1,1)\},\quad \dim C=2.\]
+<p>Vérifions \(C\subset C^{\perp}\) : les produits scalaires des générateurs valent
+\(\langle(1,1,0,0),(1,1,0,0)\rangle=0\), \(\langle(1,1,0,0),(0,0,1,1)\rangle=0\),
+\(\langle(0,0,1,1),(0,0,1,1)\rangle=0\). Donc tout \(C\) est orthogonal à tout \(C\).</p>
+<p>Par la formule \(\dim C+\dim C^{\perp}=4\), on a \(\dim C^{\perp}=2=\dim C\), et l'inclusion
+devient une égalité : <u>\(C=C^{\perp}\)</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Ces codes auto-duaux sont très étudiés : ils interviennent en cryptographie quantique
+(codes CSS, correction d'erreurs quantiques) justement parce que l'isotropie, pathologique sur
+\(\R\), devient une ressource sur \(\F_2\).</p></div></details></article>

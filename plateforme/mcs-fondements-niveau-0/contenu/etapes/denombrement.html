@@ -1,0 +1,121 @@
+<p class="objectif">Compter, et majorer une probabilité par le lemme de l'union et le paradoxe des anniversaires.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-0.html#ensembles">Ensembles, applications, cardinaux</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#proba-espaces">Espaces probabilisés et tribus</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#codes-bornes">Bornes : Singleton, Hamming, Gilbert-Varshamov</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#cplx-entropie">Entropie et secret parfait de Shannon</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Donne la taille de l'espace des clés, le coût d'une recherche exhaustive et l'attaque des anniversaires sur les fonctions de hachage.</p></div>
+<p class="lead">Compter, c'est mesurer la sécurité. La taille d'un espace de clés, le coût d'une
+recherche exhaustive, la probabilité qu'une collision apparaisse : tout cela est du dénombrement,
+et les ordres de grandeur comptent plus que les formules exactes.</p>
+
+<h3>Les quatre comptages de base</h3>
+<div class="retenir"><p class="lab">À connaître</p>
+<table><thead><tr><th>Situation</th><th>Nombre</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>Listes de \(k\) éléments parmi \(n\), avec répétition</td><td>\(n^k\)</td>
+<td>clés de 128 bits : \(2^{128}\)</td></tr>
+<tr><td>Listes de \(k\) éléments distincts parmi \(n\)</td><td>\(\dfrac{n!}{(n-k)!}\)</td>
+<td>arrangements</td></tr>
+<tr><td>Permutations de \(n\)</td><td>\(n!\)</td><td>tables de substitution</td></tr>
+<tr><td>Parties à \(k\) éléments parmi \(n\)</td><td>\(\binom{n}{k}=\dfrac{n!}{k!(n-k)!}\)</td>
+<td>mots de poids \(k\) d'un code</td></tr>
+</tbody></table>
+</div>
+
+<h3>Le lemme de l'union</h3>
+<div class="retenir"><p class="lab">Lemme</p>
+<p>Pour des événements \(A_1,\dots,A_m\) :</p>
+\[\Pr\Big(\bigcup_{i=1}^{m} A_i\Big)\ \le\ \sum_{i=1}^{m}\Pr(A_i).\]
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Par récurrence sur \(m\). Pour \(m=1\) c'est une égalité.</p>
+<p>Supposons l'inégalité vraie au rang \(m\). Posons \(B=\bigcup_{i\le m}A_i\). La formule
+d'inclusion-exclusion à deux termes donne</p>
+\[\Pr(B\cup A_{m+1})=\Pr(B)+\Pr(A_{m+1})-\Pr(B\cap A_{m+1})\ \le\ \Pr(B)+\Pr(A_{m+1}),\]
+<p>car une probabilité est positive. En appliquant l'hypothèse de récurrence à \(\Pr(B)\) :</p>
+\[\Pr\Big(\bigcup_{i\le m+1}A_i\Big)\le\sum_{i\le m}\Pr(A_i)+\Pr(A_{m+1})=\sum_{i\le m+1}\Pr(A_i).\]
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est la majoration la plus utilisée de toute la cryptographie : on découpe l'événement
+« l'adversaire gagne » en plusieurs mauvais cas, on majore chacun, et on additionne. Grossier,
+mais suffisant quand chaque terme est négligeable.</p>
+</div>
+
+<h3>Le paradoxe des anniversaires</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>On tire \(k\) valeurs indépendantes et uniformes dans un ensemble à \(N\) éléments. La
+probabilité qu'au moins deux coïncident vaut</p>
+\[p(k,N)=1-\prod_{i=1}^{k-1}\Big(1-\frac{i}{N}\Big)\ \ge\ 1-e^{-k(k-1)/(2N)}.\]
+<p>En particulier, elle dépasse \(1/2\) dès que \(k\approx 1{,}18\sqrt N\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Comptons l'événement contraire : les \(k\) valeurs sont deux à deux distinctes.</p>
+<p>Le premier tirage est libre. Le \(i+1\)-ième doit éviter les \(i\) valeurs déjà sorties, ce qui
+arrive avec probabilité \(\dfrac{N-i}{N}=1-\dfrac iN\). Par indépendance,</p>
+\[\Pr(\text{tous distincts})=\prod_{i=1}^{k-1}\Big(1-\frac iN\Big).\]
+<p>On utilise maintenant \(1-u\le e^{-u}\), valable pour tout \(u\in\R\) (la fonction
+\(u\mapsto e^{-u}-1+u\) a une dérivée \(1-e^{-u}\) qui s'annule en \(0\) en changeant de signe,
+et vaut \(0\) en \(0\), donc elle est positive). D'où</p>
+\[\prod_{i=1}^{k-1}\Big(1-\frac iN\Big)\ \le\ \prod_{i=1}^{k-1}e^{-i/N}
+= e^{-\frac1N\sum_{i=1}^{k-1} i}=e^{-k(k-1)/(2N)}.\]
+<p>En passant au complémentaire, \(p(k,N)\ge 1-e^{-k(k-1)/(2N)}\).</p>
+<p>Cette borne vaut \(1/2\) quand \(k(k-1)/(2N)=\ln 2\), c'est-à-dire \(k\approx\sqrt{2\ln2}\,\sqrt N
+\approx1{,}18\sqrt N\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Conséquence directe et contre-intuitive : une fonction de hachage sur \(n\) bits n'offre que
+\(n/2\) bits de résistance aux collisions. C'est pour cela que SHA-256 vise 128 bits de sécurité,
+et que MD5 (128 bits, donc 64 bits de résistance) est mort.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le paradoxe des anniversaires, exact et majoré</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import exp, sqrt
+
+def p_exacte(k, N):
+    p = 1.0
+    for i in range(1, k):
+        p *= (1 - i / N)
+    return 1 - p
+
+def p_borne(k, N):
+    return 1 - exp(-k * (k - 1) / (2 * N))
+
+N = 365
+for k in [10, 23, 50, 70]:
+    print(k, round(p_exacte(k, N), 4), round(p_borne(k, N), 4))
+
+print(&quot;seuil 1/2 :&quot;, round(1.18 * sqrt(N), 1))</pre><pre class="sortie">10 0.1169 0.116
+23 0.5073 0.5
+50 0.9704 0.9651
+70 0.9992 0.9987
+seuil 1/2 : 22.5</pre></div>
+
+<p>Vingt-trois personnes suffisent : c'est exactement le \(1{,}18\sqrt{365}\approx 22{,}5\)
+annoncé par le théorème.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Pourquoi 128 bits de sortie ne valent que 64 bits de sécurité</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>N = 2^128                      # sortie d&#x27;une fonction de hachage 128 bits
+k = ceil(1.18 * sqrt(N))
+print(k, log(k, 2).n())        # nombre de hachages avant collision</pre><pre class="sortie">21767158006977269760 64.2387868595871</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Un mot de passe est formé de 8 caractères choisis parmi les 26 minuscules, les 26 majuscules
+et les 10 chiffres. Combien y a-t-il de mots de passe ? À \(10^{9}\) essais par seconde, combien
+de temps pour tous les essayer ? Combien de bits de sécurité cela représente-t-il ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Il y a \(62\) caractères possibles et 8 positions indépendantes, donc</p>
+\[62^{8}=218\,340\,105\,584\,896\approx 2{,}18\times10^{14}\ \text{mots de passe.}\]
+<p>À \(10^9\) essais par seconde : \(2{,}18\times10^{5}\) secondes, soit environ
+<u>2 jours et demi</u>.</p>
+<p>En bits : \(\log_2(62^8)=8\log_2 62\approx 8\times5{,}954\approx \underline{47{,}6}\) bits.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>47 bits, c'est très peu : on considère aujourd'hui qu'il faut au moins 128 bits.
+C'est l'argument chiffré en faveur des phrases de passe longues plutôt que des mots courts
+« compliqués ».</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Une fonction de hachage produit des sorties sur \(n\) bits. Combien de hachages faut-il
+calculer, en ordre de grandeur, pour avoir une chance sur deux de trouver une collision ?
+Application à \(n=64\), \(n=128\), \(n=256\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Ici \(N=2^{n}\), et le seuil est \(k\approx1{,}18\sqrt N=1{,}18\cdot 2^{n/2}\), donc en ordre
+de grandeur <u>\(2^{n/2}\)</u>.</p>
+<table><thead><tr><th>\(n\)</th><th>\(2^{n/2}\)</th><th>Faisable ?</th></tr></thead><tbody>
+<tr><td>64</td><td>\(2^{32}\approx4\times10^{9}\)</td><td>quelques minutes sur un PC</td></tr>
+<tr><td>128</td><td>\(2^{64}\approx1{,}8\times10^{19}\)</td><td>à la limite des grands moyens</td></tr>
+<tr><td>256</td><td>\(2^{128}\)</td><td>hors de portée</td></tr>
+</tbody></table>
+</div><div class="prof"><p class="lab">Remarque</p><p>Règle à retenir : <strong>résistance aux collisions = moitié de la taille de sortie</strong>.
+La résistance à la préimage, elle, reste à \(2^{n}\) — les deux notions n'ont pas le même coût.</p></div></details></article>

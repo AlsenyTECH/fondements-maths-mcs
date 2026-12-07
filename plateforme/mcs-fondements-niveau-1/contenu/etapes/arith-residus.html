@@ -1,0 +1,168 @@
+<p class="objectif">Décider si a est un carré modulo p, et calculer un symbole de Jacobi efficacement.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-premiers">Nombres premiers et tests de primalité</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#tan-primalite">Tests et preuves de primalité</a></dd><dt>En licence</dt><dd><span class="badge neuf">Nouveau en master</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Fonde le chiffrement de Rabin, le cryptosystème de Goldwasser-Micali et les tests de primalité de Solovay-Strassen.</p></div>
+<p class="lead">Savoir si un nombre est un carré modulo \(p\) est une question facile (symbole
+de Jacobi, en temps \(O(\log^2 p)\)), alors que calculer la racine carrée modulo \(n=pq\) est
+aussi difficile que factoriser \(n\). Cet écart est la base de plusieurs cryptosystèmes.</p>
+
+<h3>Le symbole de Legendre</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>Soit \(p\) un premier impair et \(a\in\Z\). On pose</p>
+\[\legendre{a}{p}=\begin{cases}
+0 & \text{si } p\mid a,\\
++1 & \text{si } a \text{ est un carré non nul modulo } p,\\
+-1 & \text{sinon.}
+\end{cases}\]
+</div>
+
+<div class="retenir"><p class="lab">Critère d'Euler</p>
+<p>Pour \(p\) premier impair et \(p\nmid a\) :</p>
+\[\legendre{a}{p}\equiv a^{\frac{p-1}{2}} \pmod p.\]
+<p>Conséquence : <strong>le symbole de Legendre est multiplicatif</strong>,
+\(\legendre{ab}{p}=\legendre{a}{p}\legendre{b}{p}\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Posons \(q=\frac{p-1}{2}\) et travaillons dans le corps \(\Fp\).</p>
+<p><strong>Les valeurs possibles.</strong> Par Fermat, \((a^{q})^2=a^{p-1}=1\). Dans un corps,
+\(x^2=1\) entraîne \(x=\pm1\), donc \(a^{q}\equiv\pm1\).</p>
+<p><strong>Si \(a\) est un carré</strong>, disons \(a=b^2\) avec \(p\nmid b\), alors</p>
+\[a^{q}=b^{2q}=b^{p-1}\equiv1\pmod p.\]
+<p><strong>Réciproque.</strong> Le polynôme \(X^{q}-1\) a au plus \(q\) racines dans le corps
+\(\Fp\). Or on vient de voir que les carrés en sont racines. Combien y a-t-il de carrés non
+nuls ? L'application \(x\mapsto x^2\) de \(\Fp^{\times}\) dans lui-même a pour noyau
+\(\{\pm1\}\), de cardinal 2 ; son image est donc de cardinal \(\frac{p-1}{2}=q\).</p>
+<p>Les \(q\) carrés sont donc exactement les \(q\) racines de \(X^{q}-1\). Un non-carré \(a\)
+vérifie donc \(a^{q}\neq1\), et comme \(a^{q}\equiv\pm1\), il vient \(a^{q}\equiv-1\).</p>
+<p><strong>Multiplicativité.</strong> Immédiate à partir du critère :
+\((ab)^{q}=a^{q}b^{q}\).</p>
+<p class="cqfd">∎</p></div>
+
+<h3>La loi de réciprocité quadratique</h3>
+<div class="retenir"><p class="lab">Théorème (Gauss, admis)</p>
+<p>Pour \(p\neq q\) premiers impairs :</p>
+\[\legendre{p}{q}\legendre{q}{p}=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.\]
+<p>Compléments :</p>
+\[\legendre{-1}{p}=(-1)^{\frac{p-1}{2}},\qquad
+\legendre{2}{p}=(-1)^{\frac{p^2-1}{8}}.\]
+</div>
+
+<p>Autrement dit : \(\legendre{p}{q}=\legendre{q}{p}\) sauf si \(p\equiv q\equiv3\pmod4\),
+auquel cas les deux symboles sont opposés. C'est ce qui permet de calculer un symbole sans
+jamais factoriser, en renversant la fraction comme dans Euclide.</p>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Le symbole de <strong>Jacobi</strong> étend Legendre à un dénominateur composé impair, en
+posant \(\legendre{a}{n}=\prod\legendre{a}{p_i}^{\alpha_i}\). Il se calcule par réciprocité
+<em>sans connaître la factorisation de \(n\)</em>. Attention : \(\legendre{a}{n}=1\) n'implique
+plus que \(a\) soit un carré. C'est précisément cet écart qu'exploite le cryptosystème de
+Goldwasser-Micali.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le symbole de Jacobi, par réciprocité</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def jacobi(a, n):
+    &quot;Symbole de Jacobi (a/n), n impair &gt; 0. Calcule sans factoriser n.&quot;
+    assert n &gt; 0 and n % 2 == 1
+    a, resultat = a % n, 1
+    while a:
+        while a % 2 == 0:
+            a //= 2
+            if n % 8 in (3, 5):          # complement pour 2
+                resultat = -resultat
+        a, n = n, a                      # reciprocite : on renverse
+        if a % 4 == 3 and n % 4 == 3:
+            resultat = -resultat
+        a %= n
+    return resultat if n == 1 else 0
+
+p = 1009
+carres = {x*x % p for x in range(1, p)}
+print(all((jacobi(a, p) == 1) == (a in carres) for a in range(1, p)))
+print(jacobi(1001, 9907))                 # calcule sans factoriser 9907</pre><pre class="sortie">True
+-1</pre></div>
+
+<h3>Racines carrées et factorisation</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Soit \(n=pq\) avec \(p,q\) premiers impairs distincts. Savoir calculer une racine carrée
+modulo \(n\) permet de factoriser \(n\) en temps polynomial.</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Soit \(x\) tiré au hasard dans \(\Znz\), et \(a=x^2\bmod n\).</p>
+<p>Par le théorème chinois, \(a\) a exactement quatre racines carrées modulo \(n\) :
+\(\pm x\) et \(\pm y\), où \(y\equiv x\pmod p\) et \(y\equiv-x\pmod q\).</p>
+<p>Supposons qu'un algorithme nous rende une racine carrée \(z\) de \(a\). Avec probabilité
+\(1/2\), \(z\notin\{x,-x\}\), c'est-à-dire \(z\in\{y,-y\}\).</p>
+<p>Dans ce cas \(z\equiv x\pmod p\) mais \(z\not\equiv x\pmod q\). Donc \(p\mid z-x\) tandis que
+\(q\nmid z-x\), et par conséquent</p>
+\[\pgcd(z-x,\ n)=p.\]
+<p>On obtient un facteur propre de \(n\) par un simple calcul de PGCD. En répétant \(k\) fois,
+la probabilité d'échec tombe à \(2^{-k}\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Une racine carrée de trop, et n est factorisé</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import gcd
+import random
+
+p, q = 10007, 10009
+n = p * q
+
+x = random.randrange(2, n)
+while gcd(x, n) != 1:
+    x = random.randrange(2, n)
+a = x*x % n
+
+# Les quatre racines carrees de a modulo n
+racines = [z for z in (x, n-x, None, None)]
+# on construit y par le theoreme chinois
+y = (x * pow(q, -1, p) * q - x * pow(p, -1, q) * p) % n
+racines[2], racines[3] = y, n - y
+print(sorted(z*z % n == a for z in racines))
+
+# Une racine &quot;autre&quot; factorise n
+z = y
+print(gcd(z - x, n), gcd(z + x, n))</pre><pre class="sortie">[True, True, True, True]
+10007 10009</pre></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>C'est l'argument de sécurité du chiffrement de Rabin : déchiffrer, c'est extraire une racine
+carrée modulo \(n\), et on vient de montrer que savoir le faire revient à factoriser. Rabin est
+donc le rare cryptosystème dont la sécurité est <em>équivalente</em> à la factorisation — alors
+que pour RSA, on sait seulement qu'elle y est au plus aussi difficile.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>p = 1009
+print(legendre_symbol(3, p), jacobi_symbol(1001, 9907))
+print(len(quadratic_residues(p)))          # (p-1)/2 + 1 avec 0
+print(Mod(3, p).is_square(), Mod(3, p).sqrt())</pre><pre class="sortie">1 -1
+505
+True 149</pre></div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Calculer \(\legendre{30}{53}\) de deux façons : par le critère d'Euler, puis par la loi de
+réciprocité.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Par Euler.</u> \(\frac{53-1}{2}=26\), il faut calculer \(30^{26}\bmod53\).</p>
+<p>\(30^2=900=16\times53+52\equiv-1\pmod{53}\).</p>
+<p>Donc \(30^{26}=(30^2)^{13}\equiv(-1)^{13}=\underline{-1}\).</p>
+<p><u>Par réciprocité.</u> \(30=2\times3\times5\), et le symbole est multiplicatif :</p>
+<p>\(\legendre{2}{53}\) : \(53\equiv5\pmod8\), donc \(\legendre{2}{53}=-1\).</p>
+<p>\(\legendre{3}{53}\) : \(53\equiv1\pmod4\), donc pas de changement de signe :
+\(\legendre{3}{53}=\legendre{53}{3}=\legendre{2}{3}=-1\) (car \(3\equiv3\pmod8\)).</p>
+<p>\(\legendre{5}{53}\) : \(5\equiv1\pmod4\), donc
+\(\legendre{5}{53}=\legendre{53}{5}=\legendre{3}{5}\). Les carrés modulo 5 sont \(\{1,4\}\),
+donc \(\legendre{3}{5}=-1\).</p>
+<p>Produit : \((-1)\times(-1)\times(-1)=\underline{-1}\). ✓</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Le fait que \(30^2\equiv-1\pmod{53}\) est un raccourci heureux. En général, la
+réciprocité est bien plus rapide : elle coûte \(O(\log^2 p)\) contre une exponentiation
+complète pour Euler.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(p\equiv3\pmod4\) un premier et \(a\) un carré modulo \(p\). Montrer que
+\(x=a^{(p+1)/4}\bmod p\) est une racine carrée de \(a\). Pourquoi cette formule ne marche-t-elle
+pas si \(p\equiv1\pmod4\) ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>Comme \(p\equiv3\pmod4\), l'entier \(\frac{p+1}{4}\) est bien un entier.</p>
+<p>Calculons \(x^2\) :</p>
+\[x^2=a^{(p+1)/2}=a^{(p-1)/2}\cdot a.\]
+<p>Comme \(a\) est un carré, le critère d'Euler donne \(a^{(p-1)/2}\equiv1\pmod p\). Donc</p>
+\[x^2\equiv 1\times a=a\pmod p.\]
+<p>\(x\) est bien une racine carrée de \(a\).</p>
+<p><u>Cas \(p\equiv1\pmod4\).</u> Alors \(\frac{p+1}{4}\) n'est pas entier : la formule n'a
+simplement pas de sens. Il faut l'algorithme de Tonelli-Shanks, nettement plus long.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>C'est la raison pour laquelle on choisit souvent \(p\equiv3\pmod4\) en pratique :
+l'extraction de racine carrée se fait par une seule exponentiation. Les courbes elliptiques
+standard, comme P-256, utilisent justement un tel premier pour décompresser les points.</p></div></details></article>

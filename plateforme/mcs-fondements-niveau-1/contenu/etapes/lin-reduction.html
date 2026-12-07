@@ -1,0 +1,130 @@
+<p class="objectif">Trouver un polynôme annulateur et s'en servir pour calculer des puissances.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#lin-matrices">Matrices, rang, pivot de Gauss</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#ia-tests-alea">Tests statistiques d'aléa</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Les registres à décalage (LFSR) et les générateurs type XORshift s'analysent par leur polynôme caractéristique sur 𝔽2.</p></div>
+<p class="lead">Le polynôme annulateur est l'outil qui analyse les registres à décalage : un
+LFSR, un générateur XORshift, une suite récurrente linéaire sont tous décrits par leur polynôme
+caractéristique sur \(\F_2\). Sa période maximale s'obtient exactement quand ce polynôme est
+primitif.</p>
+
+<h3>Polynôme annulateur et polynôme minimal</h3>
+<div class="retenir"><p class="lab">Définitions</p>
+<p>\(P\in K[X]\) est <strong>annulateur</strong> de \(A\in\mathcal M_n(K)\) si \(P(A)=0\).</p>
+<p>L'ensemble des polynômes annulateurs est un idéal de \(K[X]\), engendré par un unique
+polynôme unitaire : le <strong>polynôme minimal</strong> \(\mu_A\).</p>
+<p><strong>Cayley-Hamilton.</strong> \(\chi_A(A)=0\), où \(\chi_A=\det(XI-A)\). Donc
+\(\mu_A\mid\chi_A\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Montrons que l'ensemble \(I\) des polynômes annulateurs est un idéal non nul.</p>
+<p><strong>Idéal.</strong> Si \(P,Q\in I\) alors \((P+Q)(A)=P(A)+Q(A)=0\), et pour tout
+\(R\in K[X]\), \((RP)(A)=R(A)P(A)=R(A)\cdot0=0\).</p>
+<p><strong>Non nul.</strong> \(\mathcal M_n(K)\) est de dimension \(n^2\), donc la famille
+\((I,A,A^2,\dots,A^{n^2})\) de \(n^2+1\) matrices est liée : il existe une combinaison
+linéaire nulle non triviale, c'est-à-dire un polynôme annulateur non nul.</p>
+<p>\(K[X]\) étant principal (nœud « Euclidien ⊂ principal ⊂ factoriel », niveau 2), \(I=(\mu_A)\)
+pour un unique \(\mu_A\) unitaire.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Calculer des puissances</h3>
+<p>C'est l'usage pratique : un polynôme annulateur de degré \(d\) permet de calculer \(A^{k}\)
+pour tout \(k\) avec seulement \(d\) coefficients.</p>
+
+<div class="retenir"><p class="lab">Méthode</p>
+<p>Si \(\mu_A\) est de degré \(d\), la division euclidienne \(X^{k}=\mu_A Q+R\) avec
+\(\deg R\lt d\) donne</p>
+\[A^{k}=\mu_A(A)Q(A)+R(A)=R(A).\]
+<p>Il suffit donc de calculer \(R=X^{k}\bmod\mu_A\), ce qui se fait par exponentiation rapide
+dans \(K[X]/(\mu_A)\).</p>
+</div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Retenir le mouvement : <em>calculer dans \(K[X]/(\mu_A)\) au lieu de \(\mathcal M_n(K)\)</em>.
+On remplace des produits de matrices \(n\times n\) par des produits de polynômes de degré
+\(\lt d\). C'est exactement la même idée que l'exponentiation modulaire, transposée aux polynômes
+— et c'est ce qui fera tourner les corps finis au niveau 3.</p>
+</div>
+
+<h3>Suites récurrentes linéaires et LFSR</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Soit \((u_k)\) la suite sur \(\F_2\) définie par la récurrence</p>
+\[u_{k+n}=c_{n-1}u_{k+n-1}+\dots+c_0u_k,\]
+<p>de polynôme caractéristique \(P(X)=X^{n}-c_{n-1}X^{n-1}-\dots-c_0\).</p>
+<p>Si \(P\) est <strong>primitif</strong> de degré \(n\) (irréductible, et \(X\) est générateur
+de \(\F_{2^{n}}^{\times}\)), alors la suite est périodique de période maximale
+\(2^{n}-1\).</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Un LFSR atteint la période maximale si et seulement si son polynôme est primitif</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def lfsr(taps, etat, n_sorties):
+    &quot;Registre a decalage : taps est le masque des positions retroactives.&quot;
+    sorties, vu = [], []
+    for _ in range(n_sorties):
+        sorties.append(etat &amp; 1)
+        vu.append(etat)
+        bit = bin(etat &amp; taps).count(&#x27;1&#x27;) &amp; 1     # XOR des positions actives
+        etat = (etat &gt;&gt; 1) | (bit &lt;&lt; 3)           # registre de 4 bits
+    return sorties, vu
+
+# P(X) = X^4 + X + 1, primitif : periode 2^4 - 1 = 15
+sorties, etats = lfsr(0b1001, 0b0001, 20)
+print(sorties)
+print(&quot;periode :&quot;, len(set(etats)))
+
+# P(X) = X^4 + X^2 + 1 = (X^2+X+1)^2, non primitif
+sorties2, etats2 = lfsr(0b0101, 0b0001, 20)
+print(&quot;periode :&quot;, len(set(etats2)))</pre><pre class="sortie">[1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1]
+periode : 15
+periode : 6</pre></div>
+
+<p>Quinze états distincts sur les seize possibles (l'état nul est absorbant) : c'est la période
+maximale. Avec un polynôme non primitif, la période tombe à 6 — un générateur pseudo-aléatoire
+inutilisable.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Irréductible ne suffit pas : il faut primitif</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>F.&lt;x&gt; = GF(2)[]
+for P in [x^4 + x + 1, x^4 + x^2 + 1, x^4 + x^3 + x^2 + x + 1]:
+    print(P, P.is_irreducible(), P.is_primitive() if P.is_irreducible() else &quot;-&quot;)
+# Les polynomes primitifs de degre 4 sur F2
+print([P for P in F.polynomials(of_degree=4) if P.is_irreducible() and P.is_primitive()])</pre><pre class="sortie">x^4 + x + 1 True True
+x^4 + x^2 + 1 False -
+x^4 + x^3 + x^2 + x + 1 True False
+[x^4 + x + 1, x^4 + x^3 + 1]</pre></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Le troisième polynôme est irréductible mais pas primitif : \(X\) y est d'ordre 5 et non 15.
+Un LFSR construit dessus aurait une période de 5. C'est la distinction qu'il faut avoir en tête
+au nœud « Cyclicité de 𝔽q* et éléments primitifs », et c'est exactement la même qui gouverne
+le choix des constantes d'un XORshift.</p>
+</div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Soit \(A=\begin{pmatrix}1&1\\0&1\end{pmatrix}\in\mathcal M_2(\R)\). Déterminer \(\chi_A\) et
+\(\mu_A\), puis calculer \(A^{k}\) pour tout \(k\).</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Polynôme caractéristique.</u> \(A\) est triangulaire, donc</p>
+\[\chi_A=(X-1)^2.\]
+<p><u>Polynôme minimal.</u> \(\mu_A\) divise \((X-1)^2\), donc \(\mu_A\in\{X-1,(X-1)^2\}\).
+Or \(A-I=\begin{pmatrix}0&1\\0&0\end{pmatrix}\neq0\), donc \(\mu_A=(X-1)^2\).</p>
+<p><u>Puissances.</u> Posons \(N=A-I\), de carré nul. Comme \(I\) et \(N\) commutent, le binôme
+de Newton donne</p>
+\[A^{k}=(I+N)^{k}=\sum_{j=0}^{k}\binom kj N^{j}=I+kN,\]
+<p>tous les termes \(j\ge2\) étant nuls. D'où</p>
+\[A^{k}=\begin{pmatrix}1&k\\0&1\end{pmatrix}.\]
+</div><div class="prof"><p class="lab">Remarque</p><p>On peut aussi diviser : \(X^{k}=(X-1)^2Q+R\) avec \(R=aX+b\). En évaluant en 1 :
+\(1=a+b\) ; en dérivant et évaluant en 1 : \(k=a\). D'où \(R=kX+1-k\) et
+\(A^k=kA+(1-k)I\) — le même résultat.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Combien y a-t-il de polynômes irréductibles de degré 4 sur \(\F_2\) ? Lesquels sont
+primitifs ? Combien de LFSR de longueur 4 atteignent la période maximale ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Irréductibles.</u> Les 16 polynômes unitaires de degré 4 sur \(\F_2\). Un polynôme
+irréductible n'a pas de racine, donc \(P(0)=P(1)=1\) : le terme constant vaut 1 et le nombre
+de termes est impair. Restent</p>
+\[X^4+X+1,\quad X^4+X^3+1,\quad X^4+X^2+1,\quad X^4+X^3+X^2+X+1.\]
+<p>Or \(X^4+X^2+1=(X^2+X+1)^2\) est réductible. Il reste donc <u>3 irréductibles</u>.</p>
+<p>(Formule générale : \(\frac14\sum_{d\mid4}\mu(d)2^{4/d}=\frac14(16-4)=3\) ✓)</p>
+<p><u>Primitifs.</u> Un \(P\) irréductible de degré 4 est primitif si \(X\) est d'ordre
+\(15\) dans \(\F_{16}^{\times}\). Le nombre de primitifs est</p>
+\[\frac{\varphi(15)}{4}=\frac{8}{4}=\underline{2},\]
+<p>à savoir \(X^4+X+1\) et \(X^4+X^3+1\). Le troisième, \(X^4+X^3+X^2+X+1\), divise
+\(X^5-1\) : \(X\) y est d'ordre 5.</p>
+<p><u>LFSR.</u> <u>Deux</u> configurations de branchements atteignent la période 15.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>La formule \(\varphi(q-1)/n\) compte les polynômes primitifs de degré \(n\) sur
+\(\F_p\) avec \(q=p^n\). On la démontrera au nœud « Cyclicité de 𝔽q* et éléments primitifs ».</p></div></details></article>

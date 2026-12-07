@@ -1,0 +1,143 @@
+<p class="objectif">Décrire tous les sous-groupes d'un groupe cyclique et trouver un générateur.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-lagrange">Le théorème de Lagrange</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#grp-morphismes">Morphismes, sous-groupes distingués, quotients</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-3.html#cf-cyclique">Cyclicité de 𝔽q* et éléments primitifs</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#tan-factorisation">Factorisation : Pollard p−1 et rho</a></dd><dt>En licence</dt><dd><span class="badge partiel">Entrevu en licence</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Diffie-Hellman et ElGamal vivent dans un groupe cyclique ; choisir le générateur est une décision de sécurité.</p></div>
+<p class="lead">Le groupe cyclique est le terrain de jeu de Diffie-Hellman. Sa structure est
+entièrement connue — on sait lister tous ses sous-groupes et tous ses générateurs — et c'est
+justement parce qu'elle est si transparente que la question du logarithme discret est bien posée.</p>
+
+<h3>Définition et premier exemple</h3>
+<div class="retenir"><p class="lab">Définition</p>
+<p>\(G\) est <strong>cyclique</strong> s'il existe \(g\in G\) tel que \(G=\langle g\rangle=
+\{g^{k}\ ;\ k\in\Z\}\). Un tel \(g\) est un <strong>générateur</strong> (ou élément primitif).</p>
+</div>
+
+<div class="retenir"><p class="lab">Théorème (classification)</p>
+<p>Tout groupe cyclique d'ordre \(n\) est isomorphe à \((\Z/n\Z,+)\).</p>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p>Soit \(G=\langle g\rangle\) d'ordre \(n\), donc \(\ord(g)=n\).</p>
+<p>Considérons \(\psi:\Z\to G,\ k\mapsto g^{k}\). C'est un morphisme de \((\Z,+)\) dans \(G\),
+surjectif par définition.</p>
+<p>Son noyau est \(\{k\ ;\ g^{k}=e\}=\{k\ ;\ n\mid k\}=n\Z\), par la propriété fondamentale
+de l'ordre.</p>
+<p>Le premier théorème d'isomorphisme (nœud « Les théorèmes d'isomorphisme ») donne alors</p>
+\[\Z/n\Z=\Z/\Ker\psi\ \simeq\ \Img\psi=G.\]
+<p>On peut aussi le voir à la main : \(\bar k\mapsto g^{k}\) est bien définie, morphique,
+surjective, et entre ensembles de même cardinal \(n\), donc bijective.</p>
+<p class="cqfd">∎</p></div>
+
+<h3>Les sous-groupes</h3>
+<div class="retenir"><p class="lab">Théorème</p>
+<p>Soit \(G=\langle g\rangle\) cyclique d'ordre \(n\).</p>
+<ol>
+<li>Pour chaque diviseur \(d\mid n\), il existe un <strong>unique</strong> sous-groupe d'ordre
+\(d\), à savoir \(\langle g^{n/d}\rangle\).</li>
+<li>\(\ord(g^{k})=\dfrac{n}{\pgcd(n,k)}\).</li>
+<li>\(g^{k}\) est un générateur \(\iff \pgcd(n,k)=1\). Il y a donc \(\varphi(n)\) générateurs.</li>
+</ol>
+</div><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>(2) d'abord.</strong> Posons \(d=\pgcd(n,k)\), \(n=dn'\), \(k=dk'\) avec
+\(\pgcd(n',k')=1\).</p>
+<p>On a \((g^{k})^{m}=e \iff n\mid km \iff n'\mid k'm\). Comme \(\pgcd(n',k')=1\), le lemme de
+Gauss donne \(n'\mid m\).</p>
+<p>Le plus petit tel \(m\ge1\) est \(n'=n/d\), donc \(\ord(g^{k})=n/\pgcd(n,k)\).</p>
+<p><strong>(3).</strong> \(g^{k}\) engendre \(G\) si et seulement si \(\ord(g^{k})=n\),
+c'est-à-dire \(n/\pgcd(n,k)=n\), soit \(\pgcd(n,k)=1\). Le nombre de tels \(k\) dans
+\(\{0,\dots,n-1\}\) est \(\varphi(n)\) par définition.</p>
+<p><strong>(1) Existence.</strong> Par (2), \(\ord(g^{n/d})=n/\pgcd(n,n/d)=n/(n/d)=d\).
+Donc \(\langle g^{n/d}\rangle\) est d'ordre \(d\).</p>
+<p><strong>(1) Unicité.</strong> Soit \(H\le G\) d'ordre \(d\). Tout \(x\in H\) vérifie
+\(x^{d}=e\) (Lagrange). Or les solutions de \(x^{d}=e\) dans \(G\) sont les \(g^{k}\) avec
+\(n\mid kd\), c'est-à-dire \((n/d)\mid k\) : il y en a exactement \(d\), et elles forment
+précisément \(\langle g^{n/d}\rangle\).</p>
+<p>Comme \(H\) est inclus dans cet ensemble de cardinal \(d\) et que \(|H|=d\), on a
+\(H=\langle g^{n/d}\rangle\).</p>
+<p class="cqfd">∎</p></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>La conséquence pratique est brutale : dans un groupe cyclique d'ordre \(n\) composé, le
+logarithme discret se résout séparément dans chaque sous-groupe d'ordre premier, puis on
+recolle par le théorème chinois. C'est l'algorithme de Pohlig-Hellman, et c'est pourquoi on
+exige que \(n\) ait un <strong>grand facteur premier</strong>. Un groupe d'ordre
+\(2^{40}\times3^{30}\) est aussi faible que ses plus gros morceaux.</p>
+</div>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">La structure complète d'un groupe cyclique d'ordre 12</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import gcd
+
+n = 12
+g = 2                        # on travaille dans (Z/12Z, +) : g^k devient k*g
+def ordre_additif(k, n):
+    return n // gcd(n, k)
+
+print(&quot;ordres :&quot;, [(k, ordre_additif(k, n)) for k in range(n)])
+print(&quot;generateurs :&quot;, [k for k in range(n) if gcd(k, n) == 1])
+print(&quot;phi(12) =&quot;, sum(1 for k in range(n) if gcd(k, n) == 1))
+
+# un sous-groupe par diviseur, et un seul
+for d in [1, 2, 3, 4, 6, 12]:
+    H = sorted({(k * (n // d)) % n for k in range(d)})
+    print(&quot;ordre&quot;, d, &quot;:&quot;, H)</pre><pre class="sortie">ordres : [(0, 1), (1, 12), (2, 6), (3, 4), (4, 3), (5, 12), (6, 2), (7, 12), (8, 3), (9, 4), (10, 6), (11, 12)]
+generateurs : [1, 5, 7, 11]
+phi(12) = 4
+ordre 1 : [0]
+ordre 2 : [0, 6]
+ordre 3 : [0, 4, 8]
+ordre 4 : [0, 3, 6, 9]
+ordre 6 : [0, 2, 4, 6, 8, 10]
+ordre 12 : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]</pre></div>
+
+<h3>Diffie-Hellman, enfin</h3>
+<p>Tout le protocole tient maintenant en quatre lignes.</p>
+
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Diffie-Hellman, dans un groupe cyclique</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>p = 2^255 - 19                      # un premier standard (Curve25519)
+g = 2
+# Alice et Bob
+a = randint(2, p-2);  A = power_mod(g, a, p)
+b = randint(2, p-2);  B = power_mod(g, b, p)
+# Secret commun : (g^a)^b = (g^b)^a
+print(power_mod(B, a, p) == power_mod(A, b, p))</pre><pre class="sortie">True</pre></div>
+
+<div class="prof"><p class="lab">Le conseil</p>
+<p>Ce que l'adversaire voit, c'est \(g\), \(g^{a}\) et \(g^{b}\). Pour retrouver le secret il lui
+faudrait \(a\) ou \(b\) : c'est le <strong>problème du logarithme discret</strong>. Toute la
+sécurité tient à ce que l'exponentiation soit facile (\(O(\log a)\) multiplications, cf.
+« Congruences et l'anneau ℤ/nℤ ») et son inverse difficile.</p>
+</div>
+
+<h3 class="exos-h">Vérifie que tu as compris</h3>
+<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
+<p>Dans \((\Z/20\Z,+)\), déterminer l'ordre de chaque élément, la liste des générateurs, et
+tous les sous-groupes.</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Ordres.</u> \(\ord(k)=\dfrac{20}{\pgcd(20,k)}\).</p>
+<div class="table-wrap"><table><tbody>
+<tr><td>\(\pgcd(20,k)=1\)</td><td>\(k\in\{1,3,7,9,11,13,17,19\}\)</td><td>ordre 20</td></tr>
+<tr><td>\(\pgcd=2\)</td><td>\(k\in\{2,6,14,18\}\)</td><td>ordre 10</td></tr>
+<tr><td>\(\pgcd=4\)</td><td>\(k\in\{4,8,12,16\}\)</td><td>ordre 5</td></tr>
+<tr><td>\(\pgcd=5\)</td><td>\(k\in\{5,15\}\)</td><td>ordre 4</td></tr>
+<tr><td>\(\pgcd=10\)</td><td>\(k=10\)</td><td>ordre 2</td></tr>
+<tr><td>\(\pgcd=20\)</td><td>\(k=0\)</td><td>ordre 1</td></tr>
+</tbody></table></div>
+<p><u>Générateurs.</u> Les 8 éléments d'ordre 20, et \(\varphi(20)=20(1-\tfrac12)(1-\tfrac15)=8\) ✓</p>
+<p><u>Sous-groupes.</u> Un par diviseur de 20 :</p>
+<p>\(\{0\}\) ; \(\{0,10\}\) ; \(\{0,4,8,12,16\}\) ; \(\{0,5,10,15\}\) ;
+\(\{0,2,4,\dots,18\}\) ; \(\Z/20\Z\).</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Six diviseurs de 20, six sous-groupes : c'est la bijection du théorème. Dans un groupe
+non cyclique, cette bijection tombe.</p></div></details></article>
+
+<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
+<p>Soit \(p=2q+1\) avec \(p\) et \(q\) premiers (on dit que \(p\) est un <em>premier sûr</em>).
+Quels sont les ordres possibles des éléments de \(\Z/p\Z^{\times}\) ? Pourquoi ce choix de \(p\)
+est-il recommandé pour Diffie-Hellman ?</p>
+</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p>\(|\Fp^{\times}|=p-1=2q\). Par Lagrange, les ordres divisent \(2q\), donc appartiennent à
+\(\{1,2,q,2q\}\).</p>
+<p>Comptons : un seul élément d'ordre 1 (\(x=1\)) ; un seul d'ordre 2 (\(x=p-1\), car
+\(x^2=1\) n'a que deux solutions dans un corps) ; \(\varphi(q)=q-1\) éléments d'ordre \(q\) ;
+et \(\varphi(2q)=q-1\) éléments d'ordre \(2q\).</p>
+<p>Total : \(1+1+(q-1)+(q-1)=2q\) ✓</p>
+<p><u>Intérêt pour Diffie-Hellman.</u> Pohlig-Hellman ramène le logarithme discret aux
+sous-groupes d'ordre premier. Ici les seuls facteurs premiers de \(p-1\) sont \(2\) et \(q\) :
+le problème ne se décompose qu'en un sous-groupe trivial d'ordre 2 et un sous-groupe d'ordre
+\(q\), qui reste de taille maximale.</p>
+<p>Autrement dit, <u>la structure du groupe n'offre aucune prise à l'attaquant</u>. Si au
+contraire \(p-1\) avait beaucoup de petits facteurs, le logarithme discret serait facile.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>En pratique on travaille dans le sous-groupe d'ordre \(q\) (les carrés), ce qui
+supprime aussi la fuite d'un bit d'information par le symbole de Legendre.</p></div></details></article>
