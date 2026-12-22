@@ -12,6 +12,9 @@ Les pages du site (GitHub Pages) restent la source de travail pour l'instant ; p
 modifier le fichier de l'étape ici, puis pousser : la tâche « Plateforme » construit le paquet (contrôlé par la
 plateforme) et, si le secret `MATHNEXUS_CLE_DEPLOIEMENT` existe, l'envoie en brouillon.
 
+Après `python3 build.py`, `python3 outils/plateforme_etapes.py` recopie ici les étapes nouvelles ou modifiées
+(`--controle` pour voir sans écrire). L'app n'exécute pas Python : les ateliers y renvoient au site.
+
 En local :
 
 ```bat

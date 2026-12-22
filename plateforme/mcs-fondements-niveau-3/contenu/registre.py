@@ -15,5 +15,6 @@ PARTIES = [
         E('cf-construction', 'Construction et sous-corps de 𝔽q', 50, "", statut="publie", acces='inscrit'),
         E('cf-cyclique', 'Cyclicité de 𝔽q* et éléments primitifs', 45, "", statut="publie", acces='inscrit'),
         E('cf-frobenius', 'Frobenius, trace, norme, factorisation', 55, "", statut="publie", acces='inscrit'),
+        E('cf-gauss', 'Caractères et sommes de Gauss', 60, "", statut="publie", acces='inscrit'),
     ], cle='corps-finis'),
 ]

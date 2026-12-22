@@ -21,6 +21,12 @@ PARTIES = [
         E('mod-libres', 'Modules libres, de type fini, torsion', 50, "", statut="publie", acces='inscrit'),
         E('mod-structure', 'Modules sur un anneau principal', 60, "", statut="publie", acces='inscrit'),
         E('mod-noetherien', 'Anneaux et modules noethériens', 45, "", statut="publie", acces='inscrit'),
+        E('mod-exactes', 'Suites exactes, Hom et suites scindées', 55, "", statut="publie", acces='inscrit'),
+        E('mod-projectifs', 'Modules projectifs et injectifs', 50, "", statut="publie", acces='inscrit'),
+        E('mod-artiniens', 'Modules simples, artiniens, longueur', 60, "", statut="publie", acces='inscrit'),
+        E('mod-nakayama', 'Anneaux locaux et lemme de Nakayama', 50, "", statut="publie", acces='inscrit'),
+        E('mod-fitting', 'Endomorphismes, Fitting et Krull-Schmidt', 60, "", statut="publie", acces='inscrit'),
+        E('mod-kx', 'Un endomorphisme vu comme K[X]-module', 55, "", statut="publie", acces='inscrit'),
     ], cle='modules'),
     Partie(5, 'Statistique', "", [
         E('stat-echantillon', 'Échantillonnage et estimateurs', 45, "", statut="publie", acces='inscrit'),

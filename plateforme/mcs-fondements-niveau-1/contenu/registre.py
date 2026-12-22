@@ -11,7 +11,7 @@ PARTIES = [
         E('arith-chinois', 'Le théorème chinois des restes', 45, "", statut="publie", acces='inscrit'),
         E('arith-euler', "(ℤ/nℤ)*, indicatrice d'Euler, Fermat", 50, "", statut="publie", acces='inscrit'),
         E('arith-premiers', 'Nombres premiers et tests de primalité', 50, "", statut="publie", acces='inscrit'),
-        E('arith-residus', 'Résidus quadratiques, Legendre, Jacobi', 50, "", statut="publie", acces='inscrit'),
+        E('arith-residus', 'Résidus quadratiques, Legendre, Jacobi', 90, "", statut="publie", acces='inscrit'),
     ], cle='arithmetique-de-z'),
     Partie(3, 'Groupes', "", [
         E('grp-base', "Groupes, sous-groupes, ordre d'un élément", 45, "", statut="publie", acces='inscrit'),
