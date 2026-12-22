@@ -20,5 +20,5 @@ jobs:
     uses: AlsenyTECH/mathnexus-moteur/.github/workflows/paquet-plateforme.yml@5e08ad637a9466495824e2bdd330dfb0bfd82d1e
     with:
       version: 5e08ad637a9466495824e2bdd330dfb0bfd82d1e
-      dossiers: plateforme/mcs-fondements-niveau-0 plateforme/mcs-fondements-niveau-1 plateforme/mcs-fondements-niveau-2 plateforme/mcs-fondements-niveau-3 plateforme/mcs-fondements-niveau-4
+      dossiers: plateforme/mcs-fondements-niveau-0 plateforme/mcs-fondements-niveau-1 plateforme/mcs-fondements-niveau-2 plateforme/mcs-fondements-niveau-3 plateforme/mcs-fondements-niveau-4 plateforme/mcs-fondements-niveau-5
     secrets: inherit
