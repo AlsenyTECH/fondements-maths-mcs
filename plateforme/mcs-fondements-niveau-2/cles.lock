@@ -4,9 +4,15 @@ ann-euclidiens
 ann-ideaux
 ann-premiers-max
 depart
+mod-artiniens
 mod-base
+mod-exactes
+mod-fitting
+mod-kx
 mod-libres
+mod-nakayama
 mod-noetherien
+mod-projectifs
 mod-structure
 poly-division
 poly-irreductible

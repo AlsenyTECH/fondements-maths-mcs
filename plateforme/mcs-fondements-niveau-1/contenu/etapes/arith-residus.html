@@ -1,168 +1,414 @@
-<p class="objectif">Décider si a est un carré modulo p, et calculer un symbole de Jacobi efficacement.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-premiers">Nombres premiers et tests de primalité</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#tan-primalite">Tests et preuves de primalité</a></dd><dt>En licence</dt><dd><span class="badge neuf">Nouveau en master</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Fonde le chiffrement de Rabin, le cryptosystème de Goldwasser-Micali et les tests de primalité de Solovay-Strassen.</p></div>
-<p class="lead">Savoir si un nombre est un carré modulo \(p\) est une question facile (symbole
-de Jacobi, en temps \(O(\log^2 p)\)), alors que calculer la racine carrée modulo \(n=pq\) est
-aussi difficile que factoriser \(n\). Cet écart est la base de plusieurs cryptosystèmes.</p>
+<p class="objectif">Décider si a est un carré modulo p, démontrer la loi de réciprocité et calculer une somme de symboles.</p><div class="fiche"><dl><dt>Prérequis</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-premiers">Nombres premiers et tests de primalité</a></dd><dt>Ouvre sur</dt><dd><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-3.html#cf-gauss">Caractères et sommes de Gauss</a>, <a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-4.html#tan-primalite">Tests et preuves de primalité</a></dd><dt>En licence</dt><dd><span class="badge neuf">Nouveau en master</span></dd></dl></div><div class="master"><p class="lab">Dans le master</p><p>Fonde le chiffrement de Rabin, le cryptosystème de Goldwasser-Micali et les tests de primalité de Solovay-Strassen.</p></div><div data-composant="formulaire" class="qcm" data-role="entree" data-seuil="3"><p class="lab">Test d'entrée — as-tu besoin de ce nœud ?</p><fieldset class="qcm-q" data-bonne="1"><legend>1. Combien y a-t-il de carrés non nuls modulo \(13\) ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="0"></span> <span>\(4\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="1"></span> <span>\(6\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="2"></span> <span>\(7\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="3"></span> <span>\(12\)</span></label><p class="qcm-x" hidden>Ce sont \(1,3,4,9,10,12\). En général, il y en a \(\frac{p-1}{2}\) : \(x\) et \(-x\) ont le même carré.</p></fieldset><fieldset class="qcm-q" data-bonne="0"><legend>2. Que vaut \(\legendre{3}{53}\) ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="0"></span> <span>\(-1\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="1"></span> <span>\(0\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="2"></span> <span>\(1\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="3"></span> <span>\(3\)</span></label><p class="qcm-x" hidden>\(53\equiv1\pmod4\), donc \(\legendre{3}{53}=\legendre{53}{3}=\legendre{2}{3}=-1\).</p></fieldset><fieldset class="qcm-q" data-bonne="2"><legend>3. Pour \(p\) premier impair, que vaut \(\sum_{x=1}^{p-1}\legendre{x}{p}\) ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="0"></span> <span>\(1\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="1"></span> <span>\(p-1\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="2"></span> <span>\(0\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="3"></span> <span>Cela dépend de \(p\)</span></label><p class="qcm-x" hidden>Il y a autant de carrés que de non-carrés parmi \(1,\dots,p-1\) : les \(+1\) et les \(-1\) se compensent.</p></fieldset><div class="qcm-bas"><span role="button" data-composant="bouton" type="submit" class="btn">Corriger</span><p class="qcm-res" role="status" hidden></p></div></div><div class="temps"><div class="onglets" role="tablist"><span role="button" data-composant="bouton" role="tab" class="onglet" aria-selected="true" data-t="0"><span class="o-n">1</span>Comprendre</span><span role="button" data-composant="bouton" role="tab" class="onglet" aria-selected="false" data-t="1"><span class="o-n">2</span>Démontrer</span><span role="button" data-composant="bouton" role="tab" class="onglet" aria-selected="false" data-t="2"><span class="o-n">3</span>Implémenter</span><span role="button" data-composant="bouton" role="tab" class="onglet" aria-selected="false" data-t="3"><span class="o-n">4</span>S'exercer</span></div><div class="panneau" role="tabpanel" data-t="0">
+<h3>Le problème</h3>
+<p class="lead">On te donne \(p=101\) et on te demande : l'équation \(x^2\equiv14\pmod{101}\)
+a-t-elle une solution ? On peut essayer les 100 valeurs de \(x\). Avec un \(p\) de 600 chiffres,
+c'est impossible. Pourtant la réponse s'obtient en quelques lignes, <strong>sans jamais trouver
+\(x\)</strong>. Savoir <em>si</em> un carré existe et savoir <em>le trouver</em> sont deux questions
+différentes, et cet écart fabrique des cryptosystèmes.</p>
 
-<h3>Le symbole de Legendre</h3>
-<div class="retenir"><p class="lab">Définition</p>
-<p>Soit \(p\) un premier impair et \(a\in\Z\). On pose</p>
+<h3>Regarder les carrés modulo 13</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>\(x\)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
+<th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+<tbody><tr><td>\(x^2\bmod13\)</td><td>1</td><td>4</td><td>9</td><td>3</td><td>12</td><td>10</td>
+<td>10</td><td>12</td><td>3</td><td>9</td><td>4</td><td>1</td></tr></tbody></table></div>
+<p>La ligne se lit dans les deux sens : \(x\) et \(13-x\equiv-x\) ont le même carré. Chaque carré est
+donc atteint exactement deux fois. Il reste 6 carrés, \(1,3,4,9,10,12\), et 6 non-carrés,
+\(2,5,6,7,8,11\).</p>
+
+<div class="retenir"><p class="lab">Définition — symbole de Legendre</p>
+<p>Soit \(p\) un premier impair et \(a\in\Z\).</p>
 \[\legendre{a}{p}=\begin{cases}
 0 & \text{si } p\mid a,\\
 +1 & \text{si } a \text{ est un carré non nul modulo } p,\\
 -1 & \text{sinon.}
 \end{cases}\]
+<p>Un carré non nul s'appelle aussi un <strong>résidu quadratique</strong>.</p>
 </div>
+<p>Pourquoi choisir \(+1\) et \(-1\), plutôt que « oui » et « non » ? Parce qu'alors les symboles se
+<em>multiplient</em> et s'<em>additionnent</em>. Tout le nœud exploite ces deux opérations.</p>
 
+<h3>Premier outil : une puissance qui répond à la question</h3>
+<p>Prenons \(a\) non nul modulo \(p\) et regardons \(t=a^{(p-1)/2}\). Son carré est \(a^{p-1}\), qui vaut 1
+d'après Fermat. Donc \(t=\pm1\). Le critère d'Euler dit que ce signe est justement la réponse.</p>
 <div class="retenir"><p class="lab">Critère d'Euler</p>
-<p>Pour \(p\) premier impair et \(p\nmid a\) :</p>
-\[\legendre{a}{p}\equiv a^{\frac{p-1}{2}} \pmod p.\]
-<p>Conséquence : <strong>le symbole de Legendre est multiplicatif</strong>,
-\(\legendre{ab}{p}=\legendre{a}{p}\legendre{b}{p}\).</p>
-</div><div class="demo"><p class="lab">Démonstration</p>
-<p>Posons \(q=\frac{p-1}{2}\) et travaillons dans le corps \(\Fp\).</p>
-<p><strong>Les valeurs possibles.</strong> Par Fermat, \((a^{q})^2=a^{p-1}=1\). Dans un corps,
-\(x^2=1\) entraîne \(x=\pm1\), donc \(a^{q}\equiv\pm1\).</p>
-<p><strong>Si \(a\) est un carré</strong>, disons \(a=b^2\) avec \(p\nmid b\), alors</p>
-\[a^{q}=b^{2q}=b^{p-1}\equiv1\pmod p.\]
-<p><strong>Réciproque.</strong> Le polynôme \(X^{q}-1\) a au plus \(q\) racines dans le corps
-\(\Fp\). Or on vient de voir que les carrés en sont racines. Combien y a-t-il de carrés non
-nuls ? L'application \(x\mapsto x^2\) de \(\Fp^{\times}\) dans lui-même a pour noyau
-\(\{\pm1\}\), de cardinal 2 ; son image est donc de cardinal \(\frac{p-1}{2}=q\).</p>
-<p>Les \(q\) carrés sont donc exactement les \(q\) racines de \(X^{q}-1\). Un non-carré \(a\)
-vérifie donc \(a^{q}\neq1\), et comme \(a^{q}\equiv\pm1\), il vient \(a^{q}\equiv-1\).</p>
-<p><strong>Multiplicativité.</strong> Immédiate à partir du critère :
-\((ab)^{q}=a^{q}b^{q}\).</p>
-<p class="cqfd">∎</p></div>
+<p>Pour \(p\) premier impair et \(a\in\Z\) : \(\ \legendre{a}{p}\equiv a^{\frac{p-1}{2}}\pmod p.\)</p>
+<p>Conséquences : \(\ \legendre{ab}{p}=\legendre{a}{p}\legendre{b}{p}\ \) et
+\(\ \legendre{-1}{p}=(-1)^{\frac{p-1}{2}}\), qui vaut \(1\) si \(p\equiv1\pmod4\) et \(-1\) si
+\(p\equiv3\pmod4\).</p>
+</div>
 
-<h3>La loi de réciprocité quadratique</h3>
-<div class="retenir"><p class="lab">Théorème (Gauss, admis)</p>
+<h3>Deuxième outil : renverser le symbole</h3>
+<div class="retenir"><p class="lab">Loi de réciprocité quadratique</p>
 <p>Pour \(p\neq q\) premiers impairs :</p>
-\[\legendre{p}{q}\legendre{q}{p}=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.\]
-<p>Compléments :</p>
-\[\legendre{-1}{p}=(-1)^{\frac{p-1}{2}},\qquad
-\legendre{2}{p}=(-1)^{\frac{p^2-1}{8}}.\]
+\[\legendre{p}{q}\legendre{q}{p}=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}},
+\qquad\text{et}\qquad \legendre{2}{p}=\begin{cases}1&\text{si }p\equiv\pm1\pmod8,\\
+-1&\text{si }p\equiv\pm3\pmod8.\end{cases}\]
 </div>
+<p>En clair : \(\legendre{p}{q}=\legendre{q}{p}\), <strong>sauf</strong> si \(p\) et \(q\) valent tous
+les deux 3 modulo 4, auquel cas le signe change. Après avoir renversé, on réduit modulo le nouveau
+dénominateur : les nombres fondent, comme dans l'algorithme d'Euclide.</p>
 
-<p>Autrement dit : \(\legendre{p}{q}=\legendre{q}{p}\) sauf si \(p\equiv q\equiv3\pmod4\),
-auquel cas les deux symboles sont opposés. C'est ce qui permet de calculer un symbole sans
-jamais factoriser, en renversant la fraction comme dans Euclide.</p>
+<h3>Le problème de départ, résolu</h3>
+<p>On écrit \(14=2\times7\), donc \(\legendre{14}{101}=\legendre{2}{101}\legendre{7}{101}\).</p>
+<p>\(101=12\times8+5\), donc \(101\equiv5\equiv-3\pmod8\) et \(\legendre{2}{101}=-1\).</p>
+<p>\(101\equiv1\pmod4\) : on renverse sans changer le signe,
+\(\legendre{7}{101}=\legendre{101}{7}=\legendre{3}{7}\).</p>
+<p>\(3\) et \(7\) valent tous deux 3 modulo 4 : on renverse en changeant le signe,
+\(\legendre{3}{7}=-\legendre{7}{3}=-\legendre{1}{3}=-1\).</p>
+<p>Conclusion : \(\legendre{14}{101}=(-1)\times(-1)=1\). L'équation a des solutions, et on ne sait
+toujours pas lesquelles.</p>
 
-<div class="prof"><p class="lab">Le conseil</p>
-<p>Le symbole de <strong>Jacobi</strong> étend Legendre à un dénominateur composé impair, en
-posant \(\legendre{a}{n}=\prod\legendre{a}{p_i}^{\alpha_i}\). Il se calcule par réciprocité
-<em>sans connaître la factorisation de \(n\)</em>. Attention : \(\legendre{a}{n}=1\) n'implique
-plus que \(a\) soit un carré. C'est précisément cet écart qu'exploite le cryptosystème de
-Goldwasser-Micali.</p>
+<h3>Troisième outil : compter avec des symboles</h3>
+<p>Le nombre de solutions de \(x^2\equiv a\pmod p\) est \(1+\legendre{a}{p}\) : cela donne 2 pour un
+carré non nul, 1 pour \(a\equiv0\), 0 sinon. De même, pour \(a\) non nul modulo \(p\), la quantité
+\(\frac12\left(1+\legendre{a}{p}\right)\) vaut 1 si \(a\) est un carré et 0 sinon.</p>
+<p>C'est une <strong>fonction indicatrice</strong>. Elle transforme une question d'existence en un
+calcul de somme : pour savoir si un objet existe, on compte combien il y en a, et on montre que le
+total n'est pas nul. Au temps 2, tu démontreras ainsi que, dès que \(p\ge7\), il existe toujours deux
+carrés <em>consécutifs</em> modulo \(p\).</p>
+
+<h3>Le symbole de Jacobi, et son piège</h3>
+<div class="retenir"><p class="lab">Définition — symbole de Jacobi</p>
+<p>Si \(n=p_1p_2\cdots p_r\) est impair (premiers non forcément distincts), on pose
+\(\ \legendre{a}{n}=\legendre{a}{p_1}\legendre{a}{p_2}\cdots\legendre{a}{p_r}.\)</p>
+<p>Il vérifie les mêmes règles de calcul que Legendre. On peut donc le calculer <strong>sans connaître
+la factorisation de \(n\)</strong>.</p>
+</div><div class="prof"><p class="lab">Le piège</p>
+<p>Si \(\legendre{a}{n}=-1\), alors \(a\) n'est pas un carré modulo \(n\). Mais
+\(\legendre{a}{n}=1\) <strong>ne prouve rien</strong>. Exemple :
+\(\legendre{2}{15}=\legendre{2}{3}\legendre{2}{5}=(-1)(-1)=1\), et pourtant 2 n'est pas un carré
+modulo 15, puisqu'il ne l'est déjà pas modulo 3.</p>
 </div>
+<p>Ce défaut est une chance pour la cryptographie. Quand \(n=pq\), celui qui connaît \(p\) et \(q\)
+distingue les vrais carrés des faux ; pour les autres, on ne connaît aucune méthode efficace. C'est
+l'hypothèse du chiffrement de Goldwasser-Micali, que tu dérouleras à l'exercice 6.</p>
+<p class="suite"><span role="button" data-composant="bouton" class="btn ghost aller" data-t="1">Temps suivant : Démontrer →</span></p></div><div class="panneau" role="tabpanel" data-t="1" hidden>
+<p class="lead">Six énoncés, dans l'ordre où ils s'appuient les uns sur les autres. Lis l'idée, remplis
+le squelette sur ta feuille, puis compare.</p>
+<div class="preuve"><div class="retenir"><p class="lab">1. Critère d'Euler</p><p>Pour \(p\) premier impair et \(p\nmid a\) : \(\legendre{a}{p}\equiv a^{(p-1)/2}\pmod p\).
+Il y a exactement \(\frac{p-1}{2}\) carrés non nuls modulo \(p\).</p></div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Les carrés sont tous racines de \(X^{(p-1)/2}-1\), et ils sont assez nombreux pour être
+<em>toutes</em> ses racines.</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Compter les carrés non nuls : quand a-t-on \(x^2\equiv y^2\) ?</li><li>Montrer qu'un polynôme non nul de degré \(m\) a au plus \(m\) racines dans \(\Fp\).</li><li>Vérifier que tout carré non nul est racine de \(X^{(p-1)/2}-1\).</li><li>Conclure pour les non-carrés, sachant que \(a^{(p-1)/2}\equiv\pm1\).</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p>Posons \(m=\frac{p-1}{2}\) et calculons dans le corps \(\Fp\).</p>
+<p><strong>Nombre de carrés.</strong> \(x^2=y^2\) équivaut à \((x-y)(x+y)=0\), donc à \(x=\pm y\) car
+\(\Fp\) est un corps. Pour \(x\neq0\), on a \(x\neq-x\) puisque \(p\) est impair. Chaque carré non nul
+provient donc d'exactement deux valeurs, et il y a \(\frac{p-1}{2}=m\) carrés non nuls.</p>
+<p><strong>Nombre de racines.</strong> Par récurrence sur le degré \(m\). Un polynôme constant non nul
+n'a pas de racine. Si \(P\) est de degré \(m\ge1\) et a une racine \(r\), la division euclidienne par
+\(X-r\) donne \(P=(X-r)Q\) avec \(\deg Q=m-1\). Une racine \(s\neq r\) vérifie \((s-r)Q(s)=0\), donc
+\(Q(s)=0\) : il y en a au plus \(m-1\). Au total, au plus \(m\) racines.</p>
+<p><strong>Les carrés sont racines de \(X^m-1\).</strong> Si \(a=b^2\) avec \(b\neq0\), alors
+\(a^m=b^{2m}=b^{p-1}=1\) par Fermat.</p>
+<p><strong>Conclusion.</strong> Les \(m\) carrés sont donc <em>toutes</em> les racines de \(X^m-1\). Si
+\(a\) n'est pas un carré, \(a^m\neq1\). Or \((a^m)^2=a^{p-1}=1\) donne \(a^m=\pm1\). Donc
+\(a^m=-1=\legendre{a}{p}\).</p>
+<p><strong>Conséquences.</strong> \((ab)^m=a^mb^m\) donne la multiplicativité modulo \(p\) ; les deux
+membres valent \(0\) ou \(\pm1\) et \(p\gt 2\), donc l'égalité a lieu dans \(\Z\). Avec \(a=-1\), on obtient
+\(\legendre{-1}{p}=(-1)^m\).</p>
+<p class="cqfd">∎</p></div></details></div><div class="preuve"><div class="retenir"><p class="lab">2. Deux sommes de symboles</p><p>Pour \(p\) premier impair :
+\(\ \displaystyle\sum_{x=1}^{p-1}\legendre{x}{p}=0\ \) et
+\(\ \displaystyle\sum_{x=1}^{p-1}\legendre{x(x+1)}{p}=-1.\)</p></div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Pour la seconde, mettre \(x^2\) en facteur : un carré ne change pas le symbole, et il ne reste
+qu'une somme du premier type.</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Première somme : combien de \(+1\) et de \(-1\) ?</li><li>Écrire \(x(x+1)=x^2(1+x^{-1})\) et simplifier le symbole.</li><li>Quand \(x\) parcourt \(\Fp^{\times}\), que parcourt \(x^{-1}\) ? Et \(1+x^{-1}\) ?</li><li>Se ramener à la première somme en repérant le terme qui manque.</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Première somme.</strong> D'après la preuve 1, il y a \(\frac{p-1}{2}\) carrés et autant de
+non-carrés parmi \(1,\dots,p-1\). La somme vaut \(\frac{p-1}{2}-\frac{p-1}{2}=0\).</p>
+<p><strong>Seconde somme.</strong> Pour \(x\neq0\), notons \(x^{-1}\) son inverse modulo \(p\). Alors
+\(x(x+1)=x^2(1+x^{-1})\), et comme \(\legendre{x^2}{p}=1\) :</p>
+\[\legendre{x(x+1)}{p}=\legendre{1+x^{-1}}{p}.\]
+<p>L'application \(x\mapsto x^{-1}\) est une bijection de \(\Fp^{\times}\) sur lui-même. Donc
+\(v=1+x^{-1}\) prend une fois chaque valeur de \(\Fp\), sauf \(v=1\). Par conséquent</p>
+\[\sum_{x=1}^{p-1}\legendre{x(x+1)}{p}=\sum_{v\in\Fp}\legendre{v}{p}-\legendre{1}{p}=0-1=-1.\]
+<p>(Le terme \(v=0\) vaut 0 : l'inclure ne change rien.)</p>
+<p class="cqfd">∎</p></div></details></div><div class="preuve"><div class="retenir"><p class="lab">3. Deux carrés consécutifs</p><p>Soit \(p\) un premier impair. Le nombre \(N\) d'entiers \(x\in\{1,\dots,p-2\}\) tels que \(x\) et
+\(x+1\) soient tous deux des carrés modulo \(p\) est</p>
+\[N=\frac{1}{4}\left(p-4-\legendre{-1}{p}\right).\]
+<p>En particulier, il existe un tel \(x\) dès que \(p\ge7\).</p></div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Remplacer « être un carré » par la fonction indicatrice, développer le produit, et reconnaître les
+sommes de la preuve 2.</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Écrire \(N\) comme une somme de produits de deux indicatrices.</li><li>Développer : quatre sommes apparaissent. Calculer celle des \(1\).</li><li>Calculer les trois autres. Attention : \(x\) s'arrête à \(p-2\), quel terme manque ?</li><li>Vérifier que \(N\gt 0\) selon que \(p\equiv1\) ou \(3\) modulo 4.</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p>Pour \(1\le x\le p-2\), ni \(x\) ni \(x+1\) n'est divisible par \(p\). Donc</p>
+\[4N=\sum_{x=1}^{p-2}\left(1+\legendre{x}{p}\right)\left(1+\legendre{x+1}{p}\right)=S_1+S_2+S_3+S_4,\]
+<p>avec \(S_1=\sum1\), \(S_2=\sum\legendre{x}{p}\), \(S_3=\sum\legendre{x+1}{p}\) et
+\(S_4=\sum\legendre{x(x+1)}{p}\), les sommes allant de \(1\) à \(p-2\).</p>
+<p>\(S_1=p-2\).</p>
+<p>\(S_2\) : à la somme complète, nulle, il manque le terme \(x=p-1\equiv-1\). Donc
+\(S_2=-\legendre{-1}{p}\).</p>
+<p>\(S_3\) : \(y=x+1\) va de \(2\) à \(p-1\) ; il manque le terme \(y=1\). Donc \(S_3=-1\).</p>
+<p>\(S_4\) : dans la preuve 2, le terme \(x=p-1\) est nul. Donc \(S_4=-1\).</p>
+<p>Total : \(4N=p-2-\legendre{-1}{p}-1-1=p-4-\legendre{-1}{p}\).</p>
+<p><strong>Positivité.</strong> Si \(p\equiv1\pmod4\) et \(p\ge7\), alors \(p\ge13\) et
+\(4N=p-5\ge8\). Si \(p\equiv3\pmod4\) et \(p\ge7\), alors \(4N=p-3\ge4\). Dans les deux cas
+\(N\ge1\).</p>
+<p class="cqfd">∎</p></div></details></div><div class="prof"><p class="lab">La méthode à retenir</p>
+<p>Garde cette méthode : <strong>indicatrice, développement, sommes connues</strong>. Elle sert à
+compter les points d'une courbe elliptique et à mesurer un biais en cryptanalyse. Contrôle au passage :
+pour \(p=7\), les carrés sont \(1,2,4\), et la seule paire est \((1,2)\) ; la formule donne bien
+\(\frac{7-4+1}{4}=1\).</p>
+</div><figure class="video attente"><div class="ph"><p>Vidéo à venir : la loi de réciprocité, en comptant des points</p></div><figcaption><span class="tag soon">Vidéo</span> en préparation</figcaption></figure><div class="preuve"><div class="retenir"><p class="lab">4. Un symbole lu dans une somme de parties entières</p><p>Soit \(p\) premier impair, \(q\) un entier non divisible par \(p\), et
+\(A=\{2,4,\dots,p-1\}\) l'ensemble des entiers pairs entre 2 et \(p-1\). Alors</p>
+\[\legendre{q}{p}=(-1)^{\sum_{a\in A}\left\lfloor \frac{qa}{p}\right\rfloor}.\]</div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Multiplier tous les éléments de \(A\) par \(q\) redonne \(A\), à des signes près. Le produit de ces
+signes est \(q^{(p-1)/2}\), c'est-à-dire le symbole.</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Noter \(r_a\) le reste de \(qa\) modulo \(p\). Montrer que \((-1)^{r_a}r_a\) est congru à un élément de \(A\).</li><li>Montrer que deux éléments \(a\neq b\) de \(A\) ne donnent jamais la même valeur.</li><li>Faire le produit sur \(A\) et simplifier, puis utiliser Euler.</li><li>Comparer la parité de \(r_a\) et celle de \(\lfloor qa/p\rfloor\).</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p>Pour \(a\in A\), soit \(r_a\in\{1,\dots,p-1\}\) le reste de \(qa\) modulo \(p\).</p>
+<p><strong>On retombe dans \(A\).</strong> Soit \(s_a\) l'entier de \(\{1,\dots,p-1\}\) congru à
+\((-1)^{r_a}r_a\). Si \(r_a\) est pair, \(s_a=r_a\) est pair. Si \(r_a\) est impair, \(s_a=p-r_a\) est
+pair, car \(p\) est impair. Donc \(s_a\in A\).</p>
+<p><strong>Sans répétition.</strong> Si \(s_a=s_b\), alors \(qa\equiv\pm qb\), donc \(a\equiv\pm b\pmod p\)
+puisque \(p\nmid q\). Si \(a\equiv-b\), alors \(p\) divise \(a+b\), qui est <em>pair</em> et compris
+entre 4 et \(2p-2\). Le seul multiple de \(p\) dans cet intervalle est \(p\), qui est impair : impossible.
+Donc \(a\equiv b\), et \(a=b\). Ainsi \(a\mapsto s_a\) est une bijection de \(A\) sur \(A\).</p>
+<p><strong>Le produit.</strong> Soit \(\Pi=\prod_{a\in A}a\), non divisible par \(p\). D'une part
+\(\prod r_a\equiv\prod qa=q^{(p-1)/2}\,\Pi\). D'autre part \(\Pi=\prod s_a\equiv(-1)^{\sum r_a}\prod r_a\).
+Donc \(\Pi\equiv(-1)^{\sum r_a}q^{(p-1)/2}\,\Pi\), et en simplifiant par \(\Pi\) :</p>
+\[\legendre{q}{p}\equiv q^{\frac{p-1}{2}}\equiv(-1)^{\sum_{a\in A}r_a}\pmod p.\]
+<p>Les deux membres valent \(\pm1\) et \(p\gt 2\) : ils sont égaux.</p>
+<p><strong>La parité.</strong> \(qa=p\lfloor qa/p\rfloor+r_a\), où \(qa\) est pair et \(p\) impair. Donc
+\(\lfloor qa/p\rfloor\) et \(r_a\) ont la même parité, ce qui donne la formule.</p>
+<p class="cqfd">∎</p></div></details></div><div class="preuve"><div class="retenir"><p class="lab">5. La loi de réciprocité quadratique (Eisenstein)</p><p>Pour \(p\neq q\) premiers impairs,
+\(\legendre{p}{q}\legendre{q}{p}=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}\).
+De plus \(\legendre{2}{p}=1\) si et seulement si \(p\equiv\pm1\pmod8\).</p></div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Une somme de parties entières compte des points à coordonnées entières sous une droite. Les deux
+symboles comptent les deux moitiés d'un même rectangle.</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Pour \(q\) impair, montrer que \(\sum_{a\in A}\lfloor qa/p\rfloor\) a la même parité que \(\sum_{k=1}^{(p-1)/2}\lfloor qk/p\rfloor\) (remplacer \(a\gt p/2\) par \(p-a\)).</li><li>Interpréter cette dernière somme comme un nombre de points sous la droite \(y=\frac{q}{p}x\).</li><li>Faire de même en échangeant \(p\) et \(q\), puis compter tous les points du rectangle.</li><li>Pour \(\legendre{2}{p}\), appliquer directement la preuve 4 avec \(q=2\).</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p><strong>Se ramener à \(k\lt p/2\).</strong> Soit \(a\in A\) avec \(a\gt p/2\). Comme \(qa/p\) n'est pas
+entier, \(\left\lfloor\frac{q(p-a)}{p}\right\rfloor=q-1-\left\lfloor\frac{qa}{p}\right\rfloor\). Or
+\(q-1\) est pair : les deux parties entières ont la même parité. Quand \(a\) parcourt les pairs
+supérieurs à \(p/2\), \(p-a\) parcourt les impairs inférieurs à \(p/2\). Avec les pairs inférieurs à
+\(p/2\), on obtient tous les entiers de \(1\) à \(\frac{p-1}{2}\). Donc</p>
+\[\legendre{q}{p}=(-1)^{S},\qquad S=\sum_{k=1}^{(p-1)/2}\left\lfloor\frac{qk}{p}\right\rfloor.\]
+<p><strong>Compter des points.</strong> Considérons le rectangle des points entiers \((x,y)\) avec
+\(1\le x\le\frac{p-1}{2}\) et \(1\le y\le\frac{q-1}{2}\). Aucun n'est sur la droite \(py=qx\), sinon
+\(p\) diviserait \(x\). Pour \(x=k\) fixé, on a \(\frac{qk}{p}\lt\frac q2\), donc tous les entiers
+\(y\) de \(1\) à \(\lfloor\frac{qk}{p}\rfloor\) sont dans le rectangle : \(S\) est le nombre de points
+<em>sous</em> la droite.</p>
+<p>En échangeant les rôles, \(\legendre{p}{q}=(-1)^{T}\), où \(T\) est le nombre de points
+<em>au-dessus</em>. Tous les points étant d'un côté ou de l'autre,
+\(S+T=\frac{p-1}{2}\cdot\frac{q-1}{2}\). D'où</p>
+\[\legendre{q}{p}\legendre{p}{q}=(-1)^{S+T}=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.\]
+<p><strong>Le cas de 2.</strong> Dans la preuve 4 avec \(q=2\), \(\lfloor 2a/p\rfloor\) vaut 1 si
+\(a\gt p/2\), et 0 sinon. L'exposant est donc le nombre \(\nu\) de pairs \(a=2k\) avec \(a\gt p/2\), soit
+\(\frac p4\lt k\le\frac{p-1}{2}\) : \(\nu=\frac{p-1}{2}-\lfloor\frac p4\rfloor\).</p>
+<div class="table-wrap"><table><thead><tr><th>\(p\)</th><th>\(8m+1\)</th><th>\(8m+3\)</th>
+<th>\(8m+5\)</th><th>\(8m+7\)</th></tr></thead><tbody>
+<tr><td>\(\nu\)</td><td>\(2m\)</td><td>\(2m+1\)</td><td>\(2m+1\)</td><td>\(2m+2\)</td></tr>
+<tr><td>\(\legendre{2}{p}\)</td><td>\(1\)</td><td>\(-1\)</td><td>\(-1\)</td><td>\(1\)</td></tr>
+</tbody></table></div>
+<p><strong>Pourquoi Jacobi suit les mêmes règles.</strong> Pour \(m,n\) impairs,
+\((m-1)(n-1)\) est multiple de 4, donc \(\frac{mn-1}{2}\) et \(\frac{m-1}{2}+\frac{n-1}{2}\) ont la même
+parité. De même \((m^2-1)(n^2-1)\) est multiple de 64, donc \(\frac{m^2n^2-1}{8}\) et
+\(\frac{m^2-1}{8}+\frac{n^2-1}{8}\) ont la même parité. Les exposants s'ajoutent donc quand les symboles
+se multiplient : en décomposant \(m\) et \(n\) en facteurs premiers, les formules démontrées pour les
+premiers s'étendent aux entiers impairs positifs. (Si \(\pgcd(m,n)\gt 1\), les deux symboles sont nuls.)</p>
+<p class="cqfd">∎</p></div></details></div><div class="preuve"><div class="retenir"><p class="lab">6. Extraire des racines modulo pq, c'est factoriser</p><p>Soit \(n=pq\) avec \(p,q\) premiers impairs distincts. Un algorithme qui calcule une racine carrée
+de tout carré modulo \(n\) permet de factoriser \(n\).</p></div><div class="idee"><p class="lab">L'idée en une phrase</p><p>Un carré a quatre racines modulo \(n\). L'algorithme ne sait pas de laquelle on est parti : une fois
+sur deux, il en rend une « autre », et la différence contient un facteur de \(n\).</p></div><div class="squelette"><p class="lab">Le squelette — complète chaque étape sur ta feuille</p><ol><li>Décrire les quatre racines de \(x^2\) avec le théorème chinois.</li><li>Que vaut \(\pgcd(z-x,n)\) si \(z\equiv x\pmod p\) et \(z\equiv-x\pmod q\) ?</li><li>Expliquer pourquoi la probabilité de succès est \(\frac12\) à chaque essai.</li></ol></div><details class="tex2jax_ignore"><summary>Voir la démonstration complète</summary><div class="demo"><p class="lab">Démonstration</p>
+<p>On tire \(x\) au hasard, premier avec \(n\), et on donne \(a=x^2\bmod n\) à l'algorithme.</p>
+<p><strong>Quatre racines.</strong> \(z^2\equiv x^2\pmod n\) équivaut à \(z\equiv\pm x\pmod p\) et
+\(z\equiv\pm x\pmod q\). Par le théorème chinois, ces quatre choix de signes donnent quatre racines
+distinctes : \(\pm x\) et \(\pm y\), où \(y\equiv x\pmod p\) et \(y\equiv-x\pmod q\).</p>
+<p><strong>Le facteur.</strong> Si l'algorithme rend \(z=y\), alors \(p\mid z-x\). De plus
+\(z-x\equiv-2x\pmod q\) n'est pas nul, car \(q\) est impair et ne divise pas \(x\). Donc
+\(\pgcd(z-x,n)=p\). Si \(z=-y\), on trouve \(q\) de la même façon.</p>
+<p><strong>La probabilité.</strong> L'algorithme ne voit que \(a\). Or les quatre racines avaient la même
+chance d'être le \(x\) tiré : une fois sur deux, \(z\neq\pm x\). Après \(k\) essais indépendants, la
+probabilité d'échec est \(2^{-k}\).</p>
+<p class="cqfd">∎</p></div></details></div><div class="prof"><p class="lab">Dans le master</p>
+<p>C'est l'argument de sécurité du chiffrement de <strong>Rabin</strong> : retrouver le message à partir
+du chiffré \(x^2\bmod n\) est aussi difficile que factoriser. Pour RSA, on sait seulement que la
+factorisation suffit à le casser ; la réciproque reste une question ouverte.</p>
+</div><p class="suite"><span role="button" data-composant="bouton" class="btn ghost aller" data-t="2">Temps suivant : Implémenter →</span></p></div><div class="panneau" role="tabpanel" data-t="2" hidden>
+<p class="lead">Trois fonctions : la première traduit Euler, la deuxième la réciprocité, la troisième
+met à l'épreuve la formule que tu viens de démontrer.</p>
+<div class="atelier" data-id="arith-residus"><p class="lab">Atelier — à toi de coder</p>
+<ul>
+<li><code>legendre(a, p)</code> : une seule exponentiation. Attention, Python renvoie \(p-1\), pas \(-1\).</li>
+<li><code>jacobi(a, n)</code> : renverser, réduire, recommencer, en suivant le signe.</li>
+<li><code>paires(p)</code> : compte directement, sans utiliser la formule.</li>
+</ul>
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Code de départ</p><span class="code-lang ">python</span></div><pre>def legendre(a, p):
+    &#x27;&#x27;&#x27;Symbole de Legendre (a/p), p premier impair : renvoie -1, 0 ou 1.
+    Utilise le critère d&#x27;Euler et pow(a, e, p).&#x27;&#x27;&#x27;
+    pass
 
-<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Le symbole de Jacobi, par réciprocité</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def jacobi(a, n):
-    &quot;Symbole de Jacobi (a/n), n impair &gt; 0. Calcule sans factoriser n.&quot;
-    assert n &gt; 0 and n % 2 == 1
-    a, resultat = a % n, 1
+
+def jacobi(a, n):
+    &#x27;&#x27;&#x27;Symbole de Jacobi (a/n), n impair &gt; 0, SANS factoriser n.
+    Lève ValueError si n est pair ou négatif.&#x27;&#x27;&#x27;
+    # Tant que a n&#x27;est pas nul :
+    #   1. sortir les facteurs 2 de a      (signe selon n mod 8)
+    #   2. échanger a et n                 (signe si a et n valent 3 mod 4)
+    #   3. réduire a modulo n
+    # À la fin, si n != 1, le pgcd n&#x27;était pas 1 : le symbole est 0.
+    pass
+
+
+def paires(p):
+    &#x27;&#x27;&#x27;Nombre de x dans {1, ..., p-2} tels que x et x+1 soient des carrés modulo p.&#x27;&#x27;&#x27;
+    pass</pre></div><p><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-residus">Ouvrir l'atelier interactif sur le site</a> : ton code y est exécuté et testé.</p><details class="atelier-corrige tex2jax_ignore"><summary>Voir le corrigé (après avoir essayé)</summary><div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Corrigé : Legendre, Jacobi et paires de carrés</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>def legendre(a, p):
+    &quot;Symbole de Legendre (a/p), p premier impair, par le critère d&#x27;Euler.&quot;
+    r = pow(a, (p - 1) // 2, p)
+    return -1 if r == p - 1 else r
+
+
+def jacobi(a, n):
+    &quot;Symbole de Jacobi (a/n), n impair &gt; 0, sans factoriser n.&quot;
+    if n &lt;= 0 or n % 2 == 0:
+        raise ValueError(&quot;n doit être impair et positif&quot;)
+    a, signe = a % n, 1
     while a:
         while a % 2 == 0:
             a //= 2
-            if n % 8 in (3, 5):          # complement pour 2
-                resultat = -resultat
-        a, n = n, a                      # reciprocite : on renverse
+            if n % 8 in (3, 5):              # complément : (2/n)
+                signe = -signe
+        a, n = n, a                          # réciprocité : on renverse
         if a % 4 == 3 and n % 4 == 3:
-            resultat = -resultat
+            signe = -signe
         a %= n
-    return resultat if n == 1 else 0
+    return signe if n == 1 else 0
 
-p = 1009
-carres = {x*x % p for x in range(1, p)}
-print(all((jacobi(a, p) == 1) == (a in carres) for a in range(1, p)))
-print(jacobi(1001, 9907))                 # calcule sans factoriser 9907</pre><pre class="sortie">True
--1</pre></div>
 
-<h3>Racines carrées et factorisation</h3>
-<div class="retenir"><p class="lab">Théorème</p>
-<p>Soit \(n=pq\) avec \(p,q\) premiers impairs distincts. Savoir calculer une racine carrée
-modulo \(n\) permet de factoriser \(n\) en temps polynomial.</p>
-</div><div class="demo"><p class="lab">Démonstration</p>
-<p>Soit \(x\) tiré au hasard dans \(\Znz\), et \(a=x^2\bmod n\).</p>
-<p>Par le théorème chinois, \(a\) a exactement quatre racines carrées modulo \(n\) :
-\(\pm x\) et \(\pm y\), où \(y\equiv x\pmod p\) et \(y\equiv-x\pmod q\).</p>
-<p>Supposons qu'un algorithme nous rende une racine carrée \(z\) de \(a\). Avec probabilité
-\(1/2\), \(z\notin\{x,-x\}\), c'est-à-dire \(z\in\{y,-y\}\).</p>
-<p>Dans ce cas \(z\equiv x\pmod p\) mais \(z\not\equiv x\pmod q\). Donc \(p\mid z-x\) tandis que
-\(q\nmid z-x\), et par conséquent</p>
-\[\pgcd(z-x,\ n)=p.\]
-<p>On obtient un facteur propre de \(n\) par un simple calcul de PGCD. En répétant \(k\) fois,
-la probabilité d'échec tombe à \(2^{-k}\).</p>
-<p class="cqfd">∎</p></div>
+def paires(p):
+    &quot;Nombre de x dans {1, ..., p-2} tels que x et x+1 soient des carrés modulo p.&quot;
+    return sum(legendre(x, p) == 1 and legendre(x + 1, p) == 1 for x in range(1, p - 1))
 
-<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Une racine carrée de trop, et n est factorisé</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import gcd
-import random
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;(30/53) =&quot;, legendre(30, 53), &quot;et&quot;, jacobi(30, 53))
+    print(&quot;(1001/9907) =&quot;, jacobi(1001, 9907))
+    for p in (5, 7, 11, 13, 101):
+        print(&quot;p = %3d : %2d paires, formule %2d&quot; % (p, paires(p), (p - 4 - legendre(-1, p)) // 4))</pre><pre class="sortie">(30/53) = -1 et -1
+(1001/9907) = -1
+p =   5 :  0 paires, formule  0
+p =   7 :  1 paires, formule  1
+p =  11 :  2 paires, formule  2
+p =  13 :  2 paires, formule  2
+p = 101 : 24 paires, formule 24</pre></div><p class="dl"><a href="https://alsenytech.github.io/fondements-maths-mcs/code/niveau1/arith_residus.py" download>Télécharger arith_residus.py</a></p></details></div>
+
+<h3>Factoriser avec une racine carrée</h3>
+<p>Voici la preuve 6 en action. On triche pour fabriquer la racine \(y\) : on utilise \(p\) et \(q\). Dans
+la vraie attaque, c'est l'algorithme d'extraction de racines qui la fournirait.</p>
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Une racine de trop, et n est factorisé</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>from math import gcd
 
 p, q = 10007, 10009
 n = p * q
 
-x = random.randrange(2, n)
-while gcd(x, n) != 1:
-    x = random.randrange(2, n)
-a = x*x % n
+x = 123456
+a = x * x % n                       # on ne donne à l&#x27;algorithme que a
 
-# Les quatre racines carrees de a modulo n
-racines = [z for z in (x, n-x, None, None)]
-# on construit y par le theoreme chinois
-y = (x * pow(q, -1, p) * q - x * pow(p, -1, q) * p) % n
-racines[2], racines[3] = y, n - y
-print(sorted(z*z % n == a for z in racines))
+# Une racine y avec y = x (mod p) et y = -x (mod q), par le théorème chinois
+y = (x * q * pow(q, -1, p) - x * p * pow(p, -1, q)) % n
 
-# Une racine &quot;autre&quot; factorise n
-z = y
-print(gcd(z - x, n), gcd(z + x, n))</pre><pre class="sortie">[True, True, True, True]
-10007 10009</pre></div>
-
-<div class="prof"><p class="lab">Le conseil</p>
-<p>C'est l'argument de sécurité du chiffrement de Rabin : déchiffrer, c'est extraire une racine
-carrée modulo \(n\), et on vient de montrer que savoir le faire revient à factoriser. Rabin est
-donc le rare cryptosystème dont la sécurité est <em>équivalente</em> à la factorisation — alors
-que pour RSA, on sait seulement qu'elle y est au plus aussi difficile.</p>
-</div>
-
-<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Vérification</p><span class="code-lang sage">sagemath</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>p = 1009
-print(legendre_symbol(3, p), jacobi_symbol(1001, 9907))
-print(len(quadratic_residues(p)))          # (p-1)/2 + 1 avec 0
-print(Mod(3, p).is_square(), Mod(3, p).sqrt())</pre><pre class="sortie">1 -1
-505
-True 149</pre></div>
-
-<h3 class="exos-h">Vérifie que tu as compris</h3>
-<article class="exo"><p class="exo-n">Exercice 1</p><div class="exo-q">
-<p>Calculer \(\legendre{30}{53}\) de deux façons : par le critère d'Euler, puis par la loi de
-réciprocité.</p>
-</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
-<p><u>Par Euler.</u> \(\frac{53-1}{2}=26\), il faut calculer \(30^{26}\bmod53\).</p>
-<p>\(30^2=900=16\times53+52\equiv-1\pmod{53}\).</p>
-<p>Donc \(30^{26}=(30^2)^{13}\equiv(-1)^{13}=\underline{-1}\).</p>
-<p><u>Par réciprocité.</u> \(30=2\times3\times5\), et le symbole est multiplicatif :</p>
-<p>\(\legendre{2}{53}\) : \(53\equiv5\pmod8\), donc \(\legendre{2}{53}=-1\).</p>
-<p>\(\legendre{3}{53}\) : \(53\equiv1\pmod4\), donc pas de changement de signe :
-\(\legendre{3}{53}=\legendre{53}{3}=\legendre{2}{3}=-1\) (car \(3\equiv3\pmod8\)).</p>
-<p>\(\legendre{5}{53}\) : \(5\equiv1\pmod4\), donc
-\(\legendre{5}{53}=\legendre{53}{5}=\legendre{3}{5}\). Les carrés modulo 5 sont \(\{1,4\}\),
-donc \(\legendre{3}{5}=-1\).</p>
-<p>Produit : \((-1)\times(-1)\times(-1)=\underline{-1}\). ✓</p>
-</div><div class="prof"><p class="lab">Remarque</p><p>Le fait que \(30^2\equiv-1\pmod{53}\) est un raccourci heureux. En général, la
-réciprocité est bien plus rapide : elle coûte \(O(\log^2 p)\) contre une exponentiation
-complète pour Euler.</p></div></details></article>
-
-<article class="exo"><p class="exo-n">Exercice 2</p><div class="exo-q">
-<p>Soit \(p\equiv3\pmod4\) un premier et \(a\) un carré modulo \(p\). Montrer que
-\(x=a^{(p+1)/4}\bmod p\) est une racine carrée de \(a\). Pourquoi cette formule ne marche-t-elle
-pas si \(p\equiv1\pmod4\) ?</p>
-</div><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
-<p>Comme \(p\equiv3\pmod4\), l'entier \(\frac{p+1}{4}\) est bien un entier.</p>
-<p>Calculons \(x^2\) :</p>
-\[x^2=a^{(p+1)/2}=a^{(p-1)/2}\cdot a.\]
-<p>Comme \(a\) est un carré, le critère d'Euler donne \(a^{(p-1)/2}\equiv1\pmod p\). Donc</p>
-\[x^2\equiv 1\times a=a\pmod p.\]
-<p>\(x\) est bien une racine carrée de \(a\).</p>
-<p><u>Cas \(p\equiv1\pmod4\).</u> Alors \(\frac{p+1}{4}\) n'est pas entier : la formule n'a
-simplement pas de sens. Il faut l'algorithme de Tonelli-Shanks, nettement plus long.</p>
-</div><div class="prof"><p class="lab">Remarque</p><p>C'est la raison pour laquelle on choisit souvent \(p\equiv3\pmod4\) en pratique :
-l'extraction de racine carrée se fait par une seule exponentiation. Les courbes elliptiques
-standard, comme P-256, utilisent justement un tel premier pour décompresser les points.</p></div></details></article>
+print(&quot;y est une racine de a :&quot;, y * y % n == a)
+print(&quot;y différent de x et -x :&quot;, y not in (x, n - x))
+print(&quot;facteurs trouvés :&quot;, gcd(y - x, n), gcd(y + x, n))</pre><pre class="sortie">y est une racine de a : True
+y différent de x et -x : True
+facteurs trouvés : 10007 10009</pre></div><p class="dl"><a href="https://alsenytech.github.io/fondements-maths-mcs/code/niveau1/racines_factorisation.py" download>Télécharger racines_factorisation.py</a></p><div class="sage-atelier"><p class="lab">Vérifie avec SageMath</p>
+<p>Compare tes résultats à ceux de SageMath, puis change les nombres.</p>
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Cellule SageMath</p><span class="code-lang sage">sagemath</span></div><pre>print(legendre_symbol(14, 101), jacobi_symbol(1001, 9907))
+print(Mod(14, 101).is_square(), Mod(14, 101).sqrt())
+print(quadratic_residues(13))        # 0 est inclus</pre></div></div><p class="suite"><span role="button" data-composant="bouton" class="btn ghost aller" data-t="3">Temps suivant : S'exercer →</span></p></div><div class="panneau" role="tabpanel" data-t="3" hidden>
+<p class="lead">Six exercices, du calcul au cryptosystème. Les exercices 3 à 5 reprennent des questions
+classiques d'un TD de réciprocité quadratique.</p>
+<article class="exo"><p class="exo-n">Exercice 1<span class="niv">Application</span></p><div class="exo-q">
+<p>Calculer \(\legendre{30}{53}\) de deux façons : par le critère d'Euler, puis par la réciprocité.</p>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>Pour Euler, calcule d'abord \(30^2\bmod53\) : une bonne surprise t'attend.</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>Par Euler.</u> L'exposant est \(26\). \(30^2=900=16\times53+52\equiv-1\pmod{53}\), donc
+\(30^{26}=(30^2)^{13}\equiv(-1)^{13}=-1\).</p>
+<p><u>Par réciprocité.</u> \(30=2\times3\times5\).</p>
+<p>\(53\equiv5\pmod8\), donc \(\legendre{2}{53}=-1\).</p>
+<p>\(53\equiv1\pmod4\), donc \(\legendre{3}{53}=\legendre{53}{3}=\legendre{2}{3}=-1\).</p>
+<p>De même \(\legendre{5}{53}=\legendre{53}{5}=\legendre{3}{5}=-1\), car les carrés modulo 5 sont 1 et 4.</p>
+<p>Produit : \((-1)^3=\underline{-1}\). ✓</p>
+</div></details></article><article class="exo"><p class="exo-n">Exercice 2<span class="niv">Application</span></p><div class="exo-q">
+<p>Soit \(p\equiv3\pmod4\) un premier et \(a\) un carré non nul modulo \(p\).</p>
+<ol><li>Montrer que \(x=a^{(p+1)/4}\bmod p\) est une racine carrée de \(a\).</li>
+<li>Résoudre \(x^2\equiv13\pmod{23}\).</li>
+<li>Que donne la formule si \(a\) n'est pas un carré ? Tester avec \(a=5\), \(p=23\).</li></ol>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>Calcule \(x^2\) et fais apparaître \(a^{(p-1)/2}\).</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>1.</u> \(\frac{p+1}{4}\) est entier car \(p\equiv3\pmod4\). On a
+\(x^2=a^{(p+1)/2}=a^{(p-1)/2}\,a\equiv1\times a=a\) par Euler.</p>
+<p><u>2.</u> \(\legendre{13}{23}=\legendre{23}{13}=\legendre{10}{13}=1\) (10 est dans la liste des carrés
+modulo 13) : il y a des solutions. \(x=13^{6}\bmod23\) : \(13^2=169\equiv8\), \(13^4\equiv64\equiv18\),
+\(13^6\equiv18\times8=144\equiv6\). Vérification : \(6^2=36\equiv13\). ✓ Donc
+<u>\(x\equiv\pm6\pmod{23}\)</u>.</p>
+<p><u>3.</u> Si \(a\) n'est pas un carré, \(a^{(p-1)/2}=-1\) et \(x^2=-a\). Ici \(5^6\equiv8\) et
+\(8^2=64\equiv18=-5\) : la formule donne une racine de \(-a\). Il faut donc toujours vérifier.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Voilà pourquoi beaucoup de courbes elliptiques, dont P-256, utilisent un premier
+\(p\equiv3\pmod4\) : retrouver \(y\) à partir de \(x\) coûte une seule exponentiation.</p></div></details></article><article class="exo"><p class="exo-n">Exercice 3<span class="niv">Raisonnement</span></p><div class="exo-q">
+<p>Déterminer tous les premiers \(p\gt 5\) pour lesquels l'équation a une solution :</p>
+<ol><li>\(x^2\equiv5\pmod p\) ;</li><li>\(x^2\equiv3\pmod p\).</li></ol>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>Renverse le symbole. Pour 3, le signe dépend de \(p\) modulo 4 et le symbole de \(p\)
+modulo 3 : raisonne modulo 12.</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>1.</u> \(5\equiv1\pmod4\), donc \(\legendre{5}{p}=\legendre{p}{5}\), qui vaut 1 si et seulement si
+<u>\(p\equiv\pm1\pmod5\)</u>.</p>
+<p><u>2.</u> \(\legendre{3}{p}=(-1)^{(p-1)/2}\legendre{p}{3}\). Un premier \(p\gt 5\) vaut 1, 5, 7 ou 11
+modulo 12.</p>
+<div class="table-wrap"><table><thead><tr><th>\(p\bmod12\)</th><th>1</th><th>5</th><th>7</th><th>11</th></tr></thead>
+<tbody><tr><td>\((-1)^{(p-1)/2}\)</td><td>1</td><td>1</td><td>−1</td><td>−1</td></tr>
+<tr><td>\(\legendre{p}{3}\)</td><td>1</td><td>−1</td><td>1</td><td>−1</td></tr>
+<tr><td>\(\legendre{3}{p}\)</td><td>1</td><td>−1</td><td>−1</td><td>1</td></tr></tbody></table></div>
+<p>Donc 3 est un carré si et seulement si <u>\(p\equiv\pm1\pmod{12}\)</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Pour 15 ou 6, on multiplie les symboles des facteurs, puis on regroupe les cas modulo le
+bon entier.</p></div></details></article><article class="exo"><p class="exo-n">Exercice 4<span class="niv">Raisonnement</span></p><div class="exo-q">
+<p>Soit \(p\) premier impair et \(a\) non divisible par \(p\).</p>
+<ol><li>Combien y a-t-il de couples \((x,y)\in\Fp^2\) tels que \(x^2-y^2=a\) ?</li>
+<li>En comptant ces couples d'une autre façon, montrer que
+\(\displaystyle\sum_{y=0}^{p-1}\legendre{y^2+a}{p}=-1\).</li>
+<li>Que vaut cette somme si \(p\mid a\) ?</li></ol>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>(1) Factorise et pose \(u=x-y\), \(v=x+y\). (2) À \(y\) fixé, combien de \(x\) vérifient
+\(x^2=y^2+a\) ?</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>1.</u> Posons \(u=x-y\), \(v=x+y\). Comme 2 est inversible modulo \(p\), \((x,y)\mapsto(u,v)\) est
+une bijection. L'équation devient \(uv=a\neq0\) : on choisit \(u\neq0\), puis \(v=a u^{-1}\). Il y a
+<u>\(p-1\) couples</u>.</p>
+<p><u>2.</u> À \(y\) fixé, le nombre de \(x\) est \(1+\legendre{y^2+a}{p}\). En sommant sur \(y\) :</p>
+\[p-1=\sum_{y=0}^{p-1}\left(1+\legendre{y^2+a}{p}\right)=p+\sum_{y=0}^{p-1}\legendre{y^2+a}{p}.\]
+<p>D'où la somme vaut <u>\(-1\)</u>.</p>
+<p><u>3.</u> La somme devient \(\sum_{y}\legendre{y^2}{p}\) : le terme \(y=0\) vaut 0 et les autres valent
+1. Total : <u>\(p-1\)</u>.</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Compter le même ensemble de deux façons donne une identité gratuite. C'est exactement
+ainsi qu'on compte les points d'une courbe \(y^2=f(x)\) : \(p+\sum_x\legendre{f(x)}{p}\) points
+affines.</p></div></details></article><article class="exo"><p class="exo-n">Exercice 5<span class="niv">Raisonnement</span></p><div class="exo-q">
+<p>Soit \(p\gt 3\) premier. Montrer que \(-3\) est un carré modulo \(p\) si et seulement si
+\(p\equiv1\pmod3\) :</p>
+<ol><li>avec un élément \(x\neq1\) tel que \(x^3=1\) ;</li><li>avec la réciprocité.</li></ol>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>Si \(x^3=1\) et \(x\neq1\), alors \(x^2+x+1=0\). Calcule \((2x+1)^2\). Pour trouver un tel
+\(x\) quand \(3\mid p-1\), regarde les puissances \(y^{(p-1)/3}\).</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>1. Si \(p\equiv1\pmod3\).</u> Le polynôme \(X^{(p-1)/3}-1\) a au plus \(\frac{p-1}{3}\) racines. Il
+existe donc \(y\neq0\) avec \(x=y^{(p-1)/3}\neq1\), et \(x^3=y^{p-1}=1\). De
+\((x-1)(x^2+x+1)=0\) on tire \(x^2+x+1=0\). Alors
+\((2x+1)^2=4(x^2+x+1)-3=-3\) : \(-3\) est un carré.</p>
+<p><u>Réciproquement</u>, si \(s^2=-3\), posons \(x=\frac{s-1}{2}\). Alors \(2x+1=s\), donc
+\(4(x^2+x+1)=s^2+3=0\), puis \(x^3=1\). Si \(x=1\), on aurait \(3=0\), exclu car \(p\gt 3\). Supposons
+\(p\equiv2\pmod3\) : \(p-1=3k+1\), donc \(1=x^{p-1}=(x^3)^kx=x\), contradiction. Comme \(p\neq3\), il reste
+\(p\equiv1\pmod3\).</p>
+<p><u>2.</u> \(\legendre{-3}{p}=\legendre{-1}{p}\legendre{3}{p}
+=(-1)^{\frac{p-1}{2}}(-1)^{\frac{p-1}{2}}\legendre{p}{3}=\legendre{p}{3}\), qui vaut 1 si et seulement si
+\(p\equiv1\pmod3\).</p>
+</div></details></article><article class="exo"><p class="exo-n">Exercice 6<span class="niv">Problème — vers le master</span></p><div class="exo-q">
+<p><strong>Chiffrement de Goldwasser-Micali.</strong> Bob choisit \(p=7\), \(q=11\), publie \(n=77\) et
+\(y=6\), et garde \(p,q\) secrets. Pour chiffrer un bit \(b\), Alice tire \(r\) premier avec \(n\) et
+envoie \(c=y^b r^2\bmod n\).</p>
+<ol>
+<li>Vérifier que 6 n'est un carré ni modulo 7, ni modulo 11. Que vaut \(\legendre{6}{77}\) ?</li>
+<li>Alice chiffre \(b=1\) avec \(r=2\), puis \(b=0\) avec \(r=3\). Calculer les deux chiffrés.</li>
+<li>Comment Bob déchiffre-t-il ? Le faire sur les deux chiffrés.</li>
+<li>Pourquoi un espion qui calcule \(\legendre{c}{77}\) n'apprend-il rien ?</li>
+<li>Pourquoi faut-il un nouveau \(r\) à chaque bit ?</li>
+<li>Montrer que le produit de deux chiffrés est un chiffré de \(b\oplus b'\).</li>
+</ol>
+</div><details class="indice tex2jax_ignore"><summary>Un indice</summary><div class="prof"><p>Pour (3), regarde le symbole de \(c\) modulo 7 seulement. Pour (6), distingue le cas
+\(b=b'=1\) : que devient \(y^2\) ?</p></div></details><details class="tex2jax_ignore"><summary>Voir la correction</summary><div class="copie"><p class="lab">Correction</p>
+<p><u>1.</u> Les carrés modulo 7 sont \(1,2,4\) ; modulo 11, \(1,3,4,5,9\). Le nombre 6 n'y est pas. Donc
+\(\legendre{6}{77}=(-1)(-1)=1\).</p>
+<p><u>2.</u> \(b=1\) : \(c=6\times4=\underline{24}\). \(b=0\) : \(c'=\underline{9}\).</p>
+<p><u>3.</u> \(\legendre{c}{7}=\legendre{y}{7}^b\legendre{r}{7}^2=(-1)^b\). Bob calcule donc
+\(\legendre{c}{7}\) : \(1\) donne \(b=0\), \(-1\) donne \(b=1\). \(24\equiv3\) n'est pas un carré modulo 7 :
+\(b=1\). \(9\equiv2\) en est un : \(b=0\). ✓</p>
+<p><u>4.</u> \(\legendre{c}{77}=\legendre{y}{77}^b\legendre{r}{77}^2=1\) dans tous les cas. Distinguer les
+vrais carrés des faux sans \(p\) ni \(q\) est l'hypothèse de sécurité du schéma.</p>
+<p><u>5.</u> Sans \(r\) aléatoire, il n'y aurait que deux chiffrés possibles, et l'espion les
+reconnaîtrait. Si le même \(r\) sert deux fois, deux chiffrés égaux révèlent deux bits égaux.</p>
+<p><u>6.</u> \(cc'=y^{b+b'}(rr')^2\). Si \(b+b'\le1\), c'est un chiffré de \(b+b'=b\oplus b'\). Si
+\(b=b'=1\), \(y^2(rr')^2=(yrr')^2\) est un chiffré de \(0=1\oplus1\). Ici
+\(24\times9=216\equiv62\pmod{77}\), et \(62\equiv6\) n'est pas un carré modulo 7 : on déchiffre
+\(1=1\oplus0\). ✓</p>
+</div><div class="prof"><p class="lab">Remarque</p><p>Avec \(n=77\), tout le monde sait factoriser : l'exemple sert à calculer, pas à protéger.
+La question 6 dit que ce chiffrement est <em>homomorphe</em> pour le XOR.</p></div></details></article><div data-composant="formulaire" class="qcm" data-role="sortie" data-seuil="4"><p class="lab">Test de sortie — valide le nœud</p><fieldset class="qcm-q" data-bonne="2"><legend>1. \(\legendre{a}{n}=1\) avec \(n\) composé impair. Que peut-on conclure ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="0"></span> <span>\(a\) est un carré modulo \(n\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="1"></span> <span>\(a\) n'est pas un carré modulo \(n\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="2"></span> <span>On ne peut pas conclure</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q0" value="3"></span> <span>\(n\) est premier</span></label><p class="qcm-x" hidden>Exemple : \(\legendre{2}{15}=1\), mais 2 n'est pas un carré modulo 15. Seul \(-1\) permet de conclure.</p></fieldset><fieldset class="qcm-q" data-bonne="1"><legend>2. Que vaut \(\legendre{7}{11}\) ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="0"></span> <span>\(\legendre{11}{7}\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="1"></span> <span>\(-\legendre{11}{7}\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="2"></span> <span>\(0\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q1" value="3"></span> <span>\(\legendre{7}{4}\)</span></label><p class="qcm-x" hidden>7 et 11 valent tous deux 3 modulo 4 : on renverse en changeant le signe.</p></fieldset><fieldset class="qcm-q" data-bonne="0"><legend>3. Pour quels premiers impairs \(p\) l'entier \(-1\) est-il un carré modulo \(p\) ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="0"></span> <span>\(p\equiv1\pmod4\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="1"></span> <span>\(p\equiv3\pmod4\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="2"></span> <span>\(p\equiv\pm1\pmod8\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q2" value="3"></span> <span>Tous</span></label><p class="qcm-x" hidden>\(\legendre{-1}{p}=(-1)^{(p-1)/2}\), qui vaut 1 exactement quand \(\frac{p-1}{2}\) est pair.</p></fieldset><fieldset class="qcm-q" data-bonne="1"><legend>4. Combien l'équation \(x^2\equiv a\pmod p\) a-t-elle de solutions ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q3" value="0"></span> <span>\(2\legendre{a}{p}\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q3" value="1"></span> <span>\(1+\legendre{a}{p}\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q3" value="2"></span> <span>\(\frac12\left(1+\legendre{a}{p}\right)\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q3" value="3"></span> <span>Toujours 2</span></label><p class="qcm-x" hidden>2 pour un carré non nul, 1 pour \(a\equiv0\), 0 sinon : c'est \(1+\legendre{a}{p}\).</p></fieldset><fieldset class="qcm-q" data-bonne="1"><legend>5. Dans la preuve d'Eisenstein, que comptent les deux sommes de parties entières ?</legend><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q4" value="0"></span> <span>Les carrés modulo \(p\) et modulo \(q\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q4" value="1"></span> <span>Les points entiers de part et d'autre d'une droite</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q4" value="2"></span> <span>Les diviseurs de \(pq\)</span></label><label class="qcm-o"><span data-composant="champ" data-type="radio" name="q4" value="3"></span> <span>Les racines d'un polynôme</span></label><p class="qcm-x" hidden>Ensemble, elles comptent tous les points d'un rectangle de \(\frac{p-1}{2}\cdot\frac{q-1}{2}\) points.</p></fieldset><div class="qcm-bas"><span role="button" data-composant="bouton" type="submit" class="btn">Corriger</span><p class="qcm-res" role="status" hidden></p></div></div><div class="retenir"><p class="lab">À retenir</p><ul><li>Euler : \(\legendre{a}{p}\equiv a^{(p-1)/2}\pmod p\), donc le symbole est multiplicatif.</li><li>Réciprocité : on renverse, et on change le signe seulement si \(p\equiv q\equiv3\pmod4\).</li><li>\(\legendre{2}{p}=1\iff p\equiv\pm1\pmod8\) ; \(\legendre{-1}{p}=1\iff p\equiv1\pmod4\).</li><li>\(\sum_x\legendre{x}{p}=0\) et \(\sum_x\legendre{x(x+1)}{p}=-1\).</li><li>Existence : écrire l'indicatrice \(\frac12\left(1+\legendre{a}{p}\right)\), sommer, montrer que le total est non nul.</li><li>Jacobi se calcule sans factoriser ; s'il vaut 1, il ne prouve pas que \(a\) est un carré.</li><li>Racines carrées modulo \(pq\) et factorisation : deux problèmes de même difficulté.</li></ul></div>
+<p class="dl">Pour aller plus loin : chapitre « Réciprocité quadratique » du cours de théorie des nombres
+du M1 (UCAD, Pr Amadou Tall). La preuve 3 suit la méthode présentée en exposé par des étudiants du M1 MCS
+(décembre 2026).</p>
+<p class="suite"></p></div></div>

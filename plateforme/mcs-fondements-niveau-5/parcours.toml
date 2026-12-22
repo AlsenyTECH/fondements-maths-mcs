@@ -1,0 +1,15 @@
+[parcours]
+titre = "Fondements MCS — Niveau 5 : Les maths dans les outils du master"
+titre_long = "Fondements MCS — Niveau 5 : Les maths dans les outils du master"
+description = ""
+auteur = "MathNexus"
+slug = "mcs-fondements-niveau-5"
+matiere = "Mathématiques"
+cycle = "universite"
+theme = "Fondements"
+niveau = "M1"
+couverture_symbole = "2³²"
+couverture_couleur = "#3d4fa8"
+
+[site]
+url = "https://alsenytech.github.io/fondements-maths-mcs/"

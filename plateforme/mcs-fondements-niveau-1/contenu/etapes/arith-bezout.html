@@ -122,7 +122,17 @@ une erreur avec <code>raise ValueError(...)</code>.</li>
 </ul>
 <p><strong>Exécuter</strong> lance ton programme tel quel (pratique avec des <code>print</code>).
 <strong>Tester mon code</strong> le confronte à dix cas, dont des cas limites.</p>
-<span data-composant="champ" data-type="textarea" class="at-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="13" aria-label="Ton code Python"></span><div class="atelier-b"><span role="button" data-composant="bouton" class="btn ghost at-executer">Exécuter</span><span role="button" data-composant="bouton" class="btn at-tester">Tester mon code</span><span role="button" data-composant="bouton" class="at-reinit">Réinitialiser</span><span class="atelier-etat" role="status"></span></div><div class="atelier-res" hidden></div><details class="atelier-corrige tex2jax_ignore" hidden><summary>Voir le corrigé (après avoir essayé)</summary><p>Une solution possible. La tienne peut être différente et tout aussi juste : les tests
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Code de départ</p><span class="code-lang ">python</span></div><pre>def euclide_etendu(a, b):
+    &#x27;&#x27;&#x27;Renvoie (d, u, v) tels que a*u + b*v == d == pgcd(a, b).&#x27;&#x27;&#x27;
+    # À toi. Rappel du tableau :
+    #   nouvelle ligne = avant-dernière - quotient * dernière
+    pass
+
+
+def inverse_mod(a, n):
+    &#x27;&#x27;&#x27;Renvoie l&#x27;inverse de a modulo n, entre 0 et n-1.
+    Lève ValueError si a n&#x27;est pas inversible modulo n.&#x27;&#x27;&#x27;
+    pass</pre></div><p><a href="https://alsenytech.github.io/fondements-maths-mcs/niveau-1.html#arith-bezout">Ouvrir l'atelier interactif sur le site</a> : ton code y est exécuté et testé.</p><details class="atelier-corrige tex2jax_ignore"><summary>Voir le corrigé (après avoir essayé)</summary><p>Une solution possible. La tienne peut être différente et tout aussi juste : les tests
 vérifient la relation \(au+bv=d\), pas des valeurs précises de \(u\) et \(v\), puisqu'il en existe
 une infinité.</p><div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Corrigé : Euclide étendu et inverse modulaire</p><span class="code-lang ">python</span><span role="button" data-composant="bouton" class="copier">copier</span></div><pre>&quot;&quot;&quot;Nœud 1.2 — Bézout et l&#x27;algorithme d&#x27;Euclide étendu.&quot;&quot;&quot;
 
@@ -180,7 +190,9 @@ utilisent. SageMath connaît déjà ces fonctions, sous les noms <code>xgcd</cod
 exercice du temps 4, et compare avec ton calcul à la main.</p>
 <p>Question à te poser : Sage renvoie-t-il les mêmes \(u\) et \(v\) que ton programme ? Si non,
 est-ce une erreur ?</p>
-<div class="sage-cellule tex2jax_ignore" hidden></div><div class="atelier-b"><span role="button" data-composant="bouton" class="btn ghost sage-ouvrir">Ouvrir la cellule SageMath</span><span class="sage-msg" role="status"></span></div></div><div class="prof"><p class="lab">Le conseil</p>
+<div class="code tex2jax_ignore"><div class="code-h"><p class="lab">Cellule SageMath</p><span class="code-lang sage">sagemath</span></div><pre>print(xgcd(240, 46))            # (pgcd, u, v)
+print(inverse_mod(17, 3120))    # la clé privée RSA
+print(gcd(15, 3120))            # pourquoi inverse_mod(15, 3120) échoue</pre></div></div><div class="prof"><p class="lab">Le conseil</p>
 <p>Deux programmes corrects peuvent donner des couples \((u,v)\) différents : si \((u,v)\)
 convient, \((u+b/d,\ v-a/d)\) aussi. Ce n'est pas une erreur. C'est pour cela qu'on vérifie
 toujours la <em>relation</em> \(au+bv=d\), jamais des valeurs apprises.</p>

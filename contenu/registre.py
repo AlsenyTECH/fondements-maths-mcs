@@ -133,8 +133,8 @@ M_ARITH = Module("arith", "Arithmétique de ℤ",
         prereq=["arith-euler"], l3="partiel",
         master="Générer une clé RSA ou un groupe pour Diffie-Hellman commence toujours par "
                "tirer un grand premier."),
-    Noeud("arith-residus", "Résidus quadratiques, Legendre, Jacobi", 50,
-        "Décider si a est un carré modulo p, et calculer un symbole de Jacobi efficacement.",
+    Noeud("arith-residus", "Résidus quadratiques, Legendre, Jacobi", 90,
+        "Décider si a est un carré modulo p, démontrer la loi de réciprocité et calculer une somme de symboles.",
         prereq=["arith-premiers"], l3="non",
         master="Fonde le chiffrement de Rabin, le cryptosystème de Goldwasser-Micali et les "
                "tests de primalité de Solovay-Strassen."),
@@ -312,6 +312,34 @@ M_MODULES = Module("mod", "Modules",
         prereq=["mod-structure"], l3="non",
         master="C'est l'hypothèse qui rend la géométrie algébrique calculable, donc les "
                "bases de Gröbner et les attaques algébriques."),
+    Noeud("mod-exactes", "Suites exactes, Hom et suites scindées", 55,
+        "Lire une suite exacte, calculer un Hom et décider si une suite est scindée.",
+        prereq=["mod-libres"], l3="non",
+        master="Le théorème chinois est une suite exacte : c'est la bonne façon de voir quand un "
+               "système de congruences a une solution."),
+    Noeud("mod-projectifs", "Modules projectifs et injectifs", 50,
+        "Démontrer que projectif équivaut à facteur direct d'un libre, et donner des contre-exemples.",
+        prereq=["mod-exactes"], l3="non",
+        master="Un idempotent de ℤ/nℤ découpe l'anneau en facteurs projectifs : c'est l'algèbre "
+               "de RSA avec restes chinois."),
+    Noeud("mod-artiniens", "Modules simples, artiniens, longueur", 60,
+        "Démontrer le lemme de Schur, comparer artinien et noethérien, calculer une longueur.",
+        prereq=["mod-noetherien", "mod-exactes"], l3="non",
+        master="Les codes cycliques sont les sous-modules d'un module de longueur finie : "
+               "les compter, c'est compter ses facteurs simples."),
+    Noeud("mod-nakayama", "Anneaux locaux et lemme de Nakayama", 50,
+        "Démontrer le lemme de Nakayama et relever un résultat du corps résiduel à l'anneau.",
+        prereq=["mod-libres", "ann-premiers-max"], l3="non",
+        master="Une matrice est inversible modulo pᵏ si et seulement si elle l'est modulo p : "
+               "utile pour les clés définies sur ℤ/pᵏℤ."),
+    Noeud("mod-fitting", "Endomorphismes, Fitting et Krull-Schmidt", 60,
+        "Démontrer les lemmes sur les endomorphismes surjectifs ou injectifs, puis Fitting et Krull-Schmidt.",
+        prereq=["mod-artiniens", "mod-nakayama"], l3="non",
+        master="Garantit que la décomposition d'un module en morceaux indécomposables est unique."),
+    Noeud("mod-kx", "Un endomorphisme vu comme K[X]-module", 55,
+        "Traduire la réduction d'un endomorphisme en modules et retrouver les invariants de similitude.",
+        prereq=["mod-structure", "lin-reduction"], l3="non",
+        master="Un registre à décalage est un 𝔽₂[X]-module : sa période et sa complexité linéaire s'y lisent."),
     ])
 
 M_STAT = Module("stat", "Statistique",
@@ -395,6 +423,10 @@ M_CF = Module("cf", "Corps finis",
         prereq=["cf-cyclique", "ext-galois"], l3="non",
         master="Le Frobenius est au cœur du comptage de points sur les courbes elliptiques "
                "et de l'algorithme de Berlekamp."),
+    Noeud("cf-gauss", "Caractères et sommes de Gauss", 60,
+        "Calculer le carré d'une somme de Gauss et en tirer une seconde preuve de la réciprocité.",
+        prereq=["cf-frobenius", "arith-residus"], l3="non",
+        master="Les sommes de caractères comptent les points d'une courbe et bornent les biais en cryptanalyse."),
     ])
 
 NIVEAU_3 = Niveau(3, "Corps et corps finis", "La fabrique",
@@ -607,7 +639,118 @@ NIVEAU_4 = Niveau(4, "Les branches spécialisées", "Les applications",
     [M_TAN, M_CODES, M_GA, M_RESEAUX, M_CPLX, M_IA])
 
 
-NIVEAUX = [NIVEAU_0, NIVEAU_1, NIVEAU_2, NIVEAU_3, NIVEAU_4]
+# ─────────────────────────────────────────────────────────────────────────────
+# NIVEAU 5 — Les maths dans les outils du master
+# ─────────────────────────────────────────────────────────────────────────────
+# Ici on n'apprend ni Java, ni Linux, ni OpenSSL : on démontre et on calcule les mathématiques
+# que ces outils utilisent. L'outil ne sert qu'à vérifier le calcul.
+
+M_PROG = Module("prog", "Les maths de la programmation",
+    "Ce que calculent vraiment int, double, BigInteger, hashCode et SecureRandom.",
+    [
+    Noeud("prog-entiers", "Entiers machine : calculer modulo 2ⁿ", 45,
+        "Expliquer le complément à deux et prévoir le résultat d'un dépassement.",
+        prereq=["arith-congruences"], l3="partiel",
+        master="Un int de Java est un élément de ℤ/2³²ℤ. Un dépassement non prévu est une faille classique."),
+    Noeud("prog-bool", "Algèbre de Boole, XOR et masques", 45,
+        "Calculer dans 𝔽₂ⁿ, simplifier une expression logique et manipuler des masques de bits.",
+        prereq=["log-quantif", "lin-ev"], l3="partiel",
+        master="Le XOR est l'addition de 𝔽₂ⁿ : la base du chiffrement symétrique, des masques réseau et des droits Unix."),
+    Noeud("prog-flottants", "Virgule flottante et erreurs d'arrondi", 45,
+        "Borner une erreur d'arrondi et expliquer pourquoi 0,1 + 0,2 ne vaut pas 0,3.",
+        prereq=["prog-entiers"], l3="non",
+        master="Dit pourquoi on ne code jamais une clé, ni un montant, avec un double."),
+    Noeud("prog-grands-entiers", "Grands entiers : Karatsuba, Montgomery", 60,
+        "Démontrer l'algorithme de Karatsuba et la réduction de Montgomery, et compter leurs opérations.",
+        prereq=["prog-entiers", "arith-euler"], l3="non",
+        master="Ce que fait BigInteger.modPow en Java, et pow(a, e, n) en Python, à chaque opération RSA."),
+    Noeud("prog-hachage", "Tables de hachage et collisions", 45,
+        "Calculer un taux de collision et le coût moyen d'une recherche.",
+        prereq=["prog-entiers", "proba-esperance"], l3="non",
+        master="Explique hashCode et HashMap, et les attaques qui forcent les collisions pour bloquer un serveur."),
+    Noeud("prog-alea", "Générateurs : congruentiels, LFSR, cryptographiques", 55,
+        "Prédire la suite d'un générateur congruentiel ou d'un LFSR à partir de quelques sorties.",
+        prereq=["prog-entiers", "prog-bool", "lin-reduction"], l3="non",
+        master="Pourquoi java.util.Random est interdit pour une clé, et SecureRandom obligatoire."),
+    ])
+
+M_APP = Module("app", "Les maths de la cryptographie appliquée",
+    "Les calculs que CrypTool, OpenSSL et les bibliothèques Java et Python font à notre place.",
+    [
+    Noeud("app-classiques", "César, affine, Vigenère, Hill", 50,
+        "Chiffrer, déchiffrer et compter les clés de quatre chiffrements sur ℤ/26ℤ.",
+        prereq=["arith-euler", "lin-matrices"], l3="partiel",
+        master="Quatre applications directes des inverses modulaires et des matrices sur un anneau."),
+    Noeud("app-frequences", "Fréquences, Kasiski, indice de coïncidence", 50,
+        "Retrouver la longueur d'une clé de Vigenère et démontrer pourquoi la méthode marche.",
+        prereq=["app-classiques", "proba-esperance"], l3="non",
+        master="La première cryptanalyse statistique : elle prépare les distingueurs modernes."),
+    Noeud("app-blocs", "Feistel, DES et modes opératoires", 55,
+        "Démontrer qu'un réseau de Feistel est inversible et comparer ECB, CBC et CTR.",
+        prereq=["prog-bool", "denombrement"], l3="non",
+        master="Explique pourquoi ECB laisse voir les motifs et pourquoi un IV ne se réutilise pas."),
+    Noeud("app-aes", "AES recalculé à la main dans 𝔽₂₅₆", 60,
+        "Calculer la S-boîte et MixColumns, et démontrer que chaque étape est inversible.",
+        prereq=["app-blocs", "cf-construction"], l3="non",
+        master="Le même calcul que openssl enc -aes-256-cbc, mais octet par octet."),
+    Noeud("app-hachage", "Hachage cryptographique et anniversaires", 55,
+        "Démontrer la borne des anniversaires et la sécurité de la construction de Merkle-Damgård.",
+        prereq=["denombrement", "prog-bool"], l3="non",
+        master="Pourquoi MD5 et SHA-1 sont abandonnés, et pourquoi 256 bits n'en valent que 128."),
+    Noeud("app-rsa", "RSA complet : clés, CRT, bourrage, signature", 60,
+        "Démontrer RSA, montrer les attaques sans bourrage et expliquer OAEP.",
+        prereq=["tan-primalite", "app-hachage"], l3="non",
+        master="Ce que contient un fichier de clé .pem : n, e, d, p, q et les trois valeurs du CRT."),
+    Noeud("app-dh", "Diffie-Hellman, premiers sûrs et groupes standard", 55,
+        "Choisir un groupe sûr et démontrer l'attaque par petit sous-groupe.",
+        prereq=["grp-cycliques", "tan-logdiscret"], l3="non",
+        master="Explique les groupes comme ffdhe2048 et pourquoi le secret brut passe par une dérivation de clé."),
+    Noeud("app-signatures", "ElGamal, DSA et ECDSA", 60,
+        "Démontrer la vérification d'une signature et retrouver la clé si un nonce est réutilisé.",
+        prereq=["app-dh", "app-hachage", "ga-elliptiques"], l3="non",
+        master="Une seule répétition du nonce livre la clé privée : c'est une équation linéaire modulo q."),
+    ])
+
+M_NET = Module("net", "Les maths du réseau et de Linux",
+    "Masques, sommes de contrôle, routage, droits d'accès et détection d'intrusion.",
+    [
+    Noeud("net-adresses", "Adresses IP, masques et sous-réseaux", 40,
+        "Découper un réseau et démontrer que les sous-réseaux forment une partition.",
+        prereq=["prog-bool", "quotients"], l3="partiel",
+        master="Un masque est une projection de 𝔽₂³² ; un sous-réseau, une classe d'équivalence."),
+    Noeud("net-crc", "Sommes de contrôle et CRC", 50,
+        "Calculer un CRC par division de polynômes et démontrer quelles erreurs il détecte.",
+        prereq=["prog-bool", "poly-quotient"], l3="non",
+        master="Le CRC d'Ethernet est un reste dans 𝔽₂[X] : il détecte le bruit, pas un attaquant."),
+    Noeud("net-graphes", "Graphes, plus courts chemins, arbres couvrants", 60,
+        "Démontrer la correction de Dijkstra et l'existence d'un arbre couvrant minimal.",
+        prereq=["preuves", "ensembles"], l3="partiel",
+        master="OSPF exécute Dijkstra ; le protocole Spanning Tree construit un arbre couvrant."),
+    Noeud("net-files", "Processus de Poisson et files d'attente", 55,
+        "Calculer un temps d'attente moyen et la charge qui sature un serveur.",
+        prereq=["proba-tcl"], l3="non",
+        master="Modélise le trafic normal, et donc ce qu'un déni de service change."),
+    Noeud("net-droits", "Relations d'ordre, treillis et contrôle d'accès", 45,
+        "Modéliser des droits par un treillis et démontrer une propriété de confidentialité.",
+        prereq=["quotients", "prog-bool"], l3="non",
+        master="De chmod 750 au modèle de Bell-LaPadula : les droits sont des ordres et des masques."),
+    Noeud("net-motsdepasse", "Mots de passe : entropie, force brute et sel", 45,
+        "Estimer le temps d'une recherche exhaustive et démontrer l'effet d'un sel.",
+        prereq=["cplx-entropie", "app-hachage"], l3="non",
+        master="Explique /etc/shadow, PBKDF2 et le choix du nombre d'itérations."),
+    Noeud("net-detection", "Détection d'intrusion : Bayes et courbe ROC", 50,
+        "Calculer la probabilité qu'une alerte soit vraie et choisir un seuil de détection.",
+        prereq=["proba-bayes", "stat-tests"], l3="non",
+        master="Pourquoi Snort ou un SIEM noie l'analyste sous les fausses alertes, et comment le mesurer."),
+    ])
+
+NIVEAU_5 = Niveau(5, "Les maths dans les outils du master", "Le terrain",
+    "Java, Python, OpenSSL, CrypTool, le réseau, Linux : chacun repose sur des mathématiques précises. "
+    "Ce niveau les démontre et les calcule. L'outil n'intervient qu'à la fin, pour vérifier.",
+    [M_PROG, M_APP, M_NET])
+
+
+NIVEAUX = [NIVEAU_0, NIVEAU_1, NIVEAU_2, NIVEAU_3, NIVEAU_4, NIVEAU_5]
 
 # index global id -> (noeud, niveau, module)
 INDEX = {}

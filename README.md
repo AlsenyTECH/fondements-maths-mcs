@@ -1,7 +1,7 @@
 # Fondements mathématiques du Master MCS
 
 Site public sur le socle mathématique du Master Mathématiques, Cryptographie et Sécurité :
-95 nœuds répartis en 5 niveaux et deux troncs (algèbre, probabilités), chacun relié à ce qu'il ouvre dans le master.
+123 nœuds répartis en 6 niveaux et deux troncs (algèbre, probabilités), chacun relié à ce qu'il ouvre dans le master.
 
 ## Publier le site
 
@@ -20,7 +20,7 @@ Le fichier `docs/.nojekyll` évite que GitHub ignore les dossiers commençant pa
 ```
 build.py              le générateur : lit le contenu, écrit docs/
 contenu/
-  registre.py         LES 62 NŒUDS — titres, prérequis, durées, liens vers le master
+  registre.py         TOUS LES NŒUDS — titres, prérequis, durées, liens vers le master
   briques.py          les blocs d'écriture (retenir, demo, prof, code, exo…)
   niveau0.py …        le cours rédigé, un fichier par niveau
 modele/
