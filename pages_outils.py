@@ -128,7 +128,7 @@ def page_accueil(carte_svg):
     <span>Environ %d heures de travail. Cliquer une boîte ouvre son premier nœud.</span>
   </p>
 
-  <h2 class="sec">Les cinq niveaux</h2>
+  <h2 class="sec">Les six niveaux</h2>
   <div class="cartes">%s</div>
 
   <h2 class="sec">Comment s'en servir</h2>

@@ -4,7 +4,7 @@
     python3 build.py
 
 Lit contenu/registre.py (les nœuds) et contenu/niveau*.py (le cours rédigé),
-écrit docs/index.html, docs/niveau-0.html … niveau-4.html et docs/assets/.
+écrit docs/index.html, docs/niveau-0.html … niveau-5.html et docs/assets/.
 """
 
 import html
